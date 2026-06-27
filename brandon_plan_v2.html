@@ -131,6 +131,42 @@ nav{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);width:100%;ma
 .dr:last-child{border-bottom:none}
 .dd{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 
+/* BUDGET TABS */
+.btab{font-size:13px;padding:7px 14px;border-radius:99px;border:.5px solid var(--b);background:transparent;color:var(--mu);cursor:pointer;white-space:nowrap;font-family:inherit;transition:all .2s}
+.btab.active{background:var(--ad);border-color:var(--ac);color:var(--al)}
+/* TAPPABLE BILLS */
+.bill-tap{border-bottom:.5px solid var(--b);cursor:pointer}
+.bill-tap:last-child{border-bottom:none}
+.bill-tap-main{display:flex;align-items:center;gap:10px;padding:11px 0}
+.dot-sm{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.bill-tap-info{flex:1}
+.bill-tap-name{font-size:13px;font-weight:500;color:var(--t)}
+.bill-tap-sub{font-size:11px;color:var(--mu);margin-top:1px}
+.bill-tap-right{display:flex;align-items:center;gap:6px;text-align:right}
+.chevron{font-size:18px;color:var(--hi);transition:transform .2s;line-height:1}
+.bill-detail{display:none;background:var(--s2);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.bill-detail.open{display:block}
+.bd-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:.5px solid var(--b);color:var(--mu)}
+.bd-row:last-of-type{border-bottom:none}
+.bd-row span:last-child{color:var(--t);text-align:right;max-width:65%}
+.bd-insight{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.5;padding-top:8px;border-top:.5px solid var(--b)}
+/* SPENDING CATEGORIES */
+.cat-row{border-bottom:.5px solid var(--b);cursor:pointer}
+.cat-row:last-child{border-bottom:none}
+.cat-main{display:flex;align-items:center;gap:10px;padding:12px 0}
+.cat-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.cat-info{flex:1}
+.cat-name{font-size:13px;font-weight:500;color:var(--t);margin-bottom:5px}
+.cat-bar-wrap{width:100%}
+.cat-bar{height:4px;background:var(--s2);border-radius:99px;overflow:hidden}
+.cat-bar-fill{height:100%;border-radius:99px}
+.cat-right{display:flex;align-items:center;gap:6px}
+.cat-detail{display:none;background:var(--s2);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.cat-detail.open{display:block}
+.txn-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:.5px solid var(--b);color:var(--mu)}
+.txn-row:last-of-type{border-bottom:none}
+.txn-row span:last-child{color:var(--t)}
+.cat-insight{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.5;padding-top:8px;border-top:.5px solid var(--b)}
 /* BUDGET */
 .br2{display:flex;justify-content:space-between;padding:8px 0;border-bottom:.5px solid var(--b);font-size:13px}
 .br2:last-child{border-bottom:none}
@@ -214,40 +250,339 @@ select{width:100%;background:var(--s2);border:.5px solid var(--b);border-radius:
 <!-- BUDGET -->
 <div id="panel-budget" class="panel">
   <div class="hdr">
-    <div class="eyebrow">monthly</div>
+    <div class="eyebrow">money</div>
     <div class="h1">Budget</div>
-    <div class="hsub">Real numbers · June 2026</div>
+    <div class="hsub">Tap anything to see more</div>
   </div>
   <div id="chat-reply-budget"></div>
-  <div class="mg">
-    <div class="mc"><div class="ml">take-home/mo</div><div class="mv" style="color:var(--gn)">$4,943</div><div class="ms2">2 paychecks</div></div>
-    <div class="mc"><div class="ml">breathing room</div><div class="mv" style="color:var(--gn)">$1,303</div><div class="ms2">after bills</div></div>
-    <div class="mc"><div class="ml">chili's adds</div><div class="mv" style="color:var(--al)">$620</div><div class="ms2">4 shifts/mo</div></div>
-    <div class="mc"><div class="ml">next 3-paycheck</div><div class="mv" style="color:var(--am)">Sept 30</div><div class="ms2">wipe CCs</div></div>
+
+  <!-- BUDGET SUB TABS -->
+  <div style="display:flex;gap:8px;padding:0 16px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none">
+    <button class="btab active" id="btab-pay" onclick="showBTab('pay',this)">💵 Paychecks</button>
+    <button class="btab" id="btab-bills" onclick="showBTab('bills',this)">📋 Bills</button>
+    <button class="btab" id="btab-spend" onclick="showBTab('spend',this)">📊 Spending</button>
   </div>
-  <span class="sl">bills + due dates</span>
-  <div class="card">
-    <div class="br2"><div class="blbl">🏠 Rent (BILT)</div><div>$968 · due 1st</div></div>
-    <div class="br2"><div class="blbl">⚡ Energy</div><div>$190 · due 15th</div></div>
-    <div class="br2"><div class="blbl">🚗 Car payment</div><div>$481 · due 17th</div></div>
-    <div class="br2"><div class="blbl">🛡️ Insurance</div><div>$434 · due 22nd</div></div>
-    <div class="br2"><div class="blbl">📶 Wifi (Fios)</div><div>$70 · monthly</div></div>
-    <div class="br2"><div class="blbl">📱 Phone</div><div>$67 · monthly</div></div>
-    <div class="br2"><div class="blbl">🎓 Student loans</div><div>~$300 · IBR</div></div>
-    <div class="br2"><div class="blbl">💳 CC minimums</div><div>$75 · monthly</div></div>
-    <div class="br2"><div class="blbl">✂️ Haircuts</div><div>$140 · 2x/mo</div></div>
-    <div class="br2"><div class="blbl">❤️ Date fund</div><div>$250 · monthly</div></div>
-    <div class="br2"><div class="blbl">🍎 Apple</div><div>$17 · monthly</div></div>
-    <div class="br2"><div class="blbl">🍽️ Food + misc</div><div>$600 · est.</div></div>
+
+  <!-- PAYCHECKS -->
+  <div id="bpanel-pay">
+    <!-- CURRENT PAYCHECK -->
+    <div style="background:linear-gradient(135deg,#1A1535 0%,#111118 100%);border:.5px solid rgba(139,124,246,.25);border-radius:16px;padding:18px;margin:0 16px 10px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(139,124,246,.15) 0%,transparent 70%);pointer-events:none"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:11px;color:var(--al);opacity:.8;margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:.06em">Current · Jun 24 paycheck</div>
+          <div style="font-size:34px;font-weight:700;letter-spacing:-.02em">$2,097.55</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:4px">Checking balance now</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--mu);margin-bottom:4px">next paycheck</div>
+          <div style="font-size:18px;font-weight:600;color:var(--al)">Jul 8</div>
+          <div style="font-size:11px;color:var(--mu);margin-top:2px">$2,471.42</div>
+        </div>
+      </div>
+      <div style="height:5px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;margin:14px 0 6px">
+        <div style="height:100%;width:53%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--al))"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mu)"><span>Jun 24</span><span>12 days until Jul 8</span></div>
+    </div>
+    <div class="alert ar" style="margin:0 16px 10px"><strong>Car insurance OVERDUE.</strong> Bristol West due Jun 22 — pay $434 immediately before anything else.</div>
+
+    <!-- CURRENT PAYCHECK ALLOCATION -->
+    <span class="sl">jun 24 — every dollar</span>
+    <div class="card" id="pay1-list">
+      <div class="bill-tap" onclick="toggleBillDetail('bd-insurance')">
+        <div class="bill-tap-main">
+          <div class="dot-sm" style="background:var(--rd)"></div>
+          <div class="bill-tap-info"><div class="bill-tap-name">Car insurance — Bristol West</div><div class="bill-tap-sub">OVERDUE · pay today</div></div>
+          <div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--rd)">$434</div><div class="chevron">›</div></div>
+        </div>
+        <div class="bill-detail" id="bd-insurance">
+          <div class="bd-row"><span>Provider</span><span>Bristol West</span></div>
+          <div class="bd-row"><span>Due date</span><span style="color:var(--rd)">Jun 22 — 4 days late</span></div>
+          <div class="bd-row"><span>Frequency</span><span>Monthly</span></div>
+          <div class="bd-row"><span>Annual cost</span><span>$5,208/yr · prepay Oct 22 saves fees</span></div>
+          <div class="bd-insight">⚠️ This is your most urgent payment right now. Late fees may apply after grace period.</div>
+        </div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-rent1')">
+        <div class="bill-tap-main">
+          <div class="dot-sm" style="background:var(--am)"></div>
+          <div class="bill-tap-info"><div class="bill-tap-name">Rent (BILT)</div><div class="bill-tap-sub">Due Jul 1 — 5 days</div></div>
+          <div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--am)">$1,285</div><div class="chevron">›</div></div>
+        </div>
+        <div class="bill-detail" id="bd-rent1">
+          <div class="bd-row"><span>Due</span><span>July 1</span></div>
+          <div class="bd-row"><span>Pay via</span><span>BILT — earn points on rent</span></div>
+          <div class="bd-row"><span>Annual cost</span><span>$15,420/yr</span></div>
+          <div class="bd-insight">💡 BILT lets you earn points on rent payments. Make sure you're using the BILT card to pay so points accrue.</div>
+        </div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-phone1')">
+        <div class="bill-tap-main">
+          <div class="dot-sm" style="background:var(--mu)"></div>
+          <div class="bill-tap-info"><div class="bill-tap-name">Phone</div><div class="bill-tap-sub">Monthly</div></div>
+          <div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$67</div><div class="chevron">›</div></div>
+        </div>
+        <div class="bill-detail" id="bd-phone1">
+          <div class="bd-row"><span>Paid to</span><span>Latricia Henry · Jun 16 ✓</span></div>
+          <div class="bd-row"><span>Annual cost</span><span>$804/yr</span></div>
+          <div class="bd-insight">📱 Already paid this cycle on Jun 16 ($67 to Latricia Henry).</div>
+        </div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-wifi1')">
+        <div class="bill-tap-main">
+          <div class="dot-sm" style="background:var(--mu)"></div>
+          <div class="bill-tap-info"><div class="bill-tap-name">Wifi (Fios)</div><div class="bill-tap-sub">Monthly · due date TBD</div></div>
+          <div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$70</div><div class="chevron">›</div></div>
+        </div>
+        <div class="bill-detail" id="bd-wifi1">
+          <div class="bd-row"><span>Provider</span><span>Verizon Fios · $62.50/mo seen in transactions</span></div>
+          <div class="bd-row"><span>Annual cost</span><span>$840/yr · 36-month promo locked</span></div>
+          <div class="bd-insight">💡 Good rate locked in for 3 years. Don't cancel — this is below market.</div>
+        </div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-cc1')">
+        <div class="bill-tap-main">
+          <div class="dot-sm" style="background:var(--am)"></div>
+          <div class="bill-tap-info"><div class="bill-tap-name">CC minimums (3 cards)</div><div class="bill-tap-sub">Pay before statement dates</div></div>
+          <div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--am)">$75</div><div class="chevron">›</div></div>
+        </div>
+        <div class="bill-detail" id="bd-cc1">
+          <div class="bd-row"><span>Platinum ($1,009)</span><span style="color:var(--rd)">Closes 11th</span></div>
+          <div class="bd-row"><span>Credit One ($331)</span><span style="color:var(--rd)">Closes 14th · over limit</span></div>
+          <div class="bd-row"><span>Quicksilver ($490)</span><span style="color:var(--rd)">Closes 18th · balance grew!</span></div>
+          <div class="bd-insight">⚠️ Quicksilver jumped from $254 → $490 this week from Dave & Buster's and dining. Pay down before the 18th closes.</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0 0;border-top:.5px solid var(--b);margin-top:4px;font-size:14px;font-weight:500">
+        <span>Remaining until Jul 8</span><span style="color:var(--am);font-size:16px;font-weight:700">$166</span>
+      </div>
+    </div>
+    <div style="background:var(--s2);border-radius:12px;padding:12px 14px;margin:0 16px 10px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:12px;color:var(--mu)">Bridge from Chili's savings</div><div style="font-size:15px;font-weight:600;color:var(--gn)">+$150 transfer</div></div>
+      <div style="text-align:right"><div style="font-size:12px;color:var(--mu)">Effective buffer</div><div style="font-size:15px;font-weight:600;color:var(--gn)">~$316</div></div>
+    </div>
+
+    <!-- NEXT PAYCHECK -->
+    <span class="sl">jul 8 — full allocation</span>
+    <div class="card">
+      <div class="bill-tap" onclick="toggleBillDetail('bd-savings-repay')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--gn)"></div><div class="bill-tap-info"><div class="bill-tap-name">Repay savings bridge</div><div class="bill-tap-sub">Restore Chili's travel fund</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--gn)">$150</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-savings-repay"><div class="bd-insight">✓ Pay this first on Jul 8. It keeps your Chili's savings intact for the travel fund.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-irs')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--rd)"></div><div class="bill-tap-info"><div class="bill-tap-name">IRS payment</div><div class="bill-tap-sub">irs.gov — pay immediately</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--rd)">$300</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-irs"><div class="bd-row"><span>Pay at</span><span>irs.gov/payments</span></div><div class="bd-row"><span>Takes</span><span>~10 minutes</span></div><div class="bd-insight">⚠️ This is for 2024 taxes. Pay Jul 8 morning before leaving for Williamsburg.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-car-pay')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--am)"></div><div class="bill-tap-info"><div class="bill-tap-name">Car payment</div><div class="bill-tap-sub">Due Jul 17 — pay before you leave</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--am)">$481</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-car-pay"><div class="bd-row"><span>Due</span><span>July 17</span></div><div class="bd-row"><span>APR</span><span style="color:var(--rd)">14.21% — refinance Nov 2026</span></div><div class="bd-row"><span>Interest this month</span><span style="color:var(--rd)">~$237 of your $481 is interest</span></div><div class="bd-insight">💡 Pay before leaving for Williamsburg Jul 8. Don't let it drift — you'll be distracted traveling.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-nola')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--pk)"></div><div class="bill-tap-info"><div class="bill-tap-name">NOLA Airbnb — Indya's cousin</div><div class="bill-tap-sub">Due Jul 15 · pay Jul 8</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--pk)">$400</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-nola"><div class="bd-row"><span>Due</span><span style="color:var(--rd)">Jul 15 — pay Jul 8 immediately</span></div><div class="bd-row"><span>For</span><span>New Orleans Aug 6–10 trip</span></div><div class="bd-insight">Pay this the morning of Jul 8 so it clears before the due date while you're traveling.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-wburg')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--bl)"></div><div class="bill-tap-info"><div class="bill-tap-name">Williamsburg Airbnb (Klarna 1/4)</div><div class="bill-tap-sub">First installment at booking</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--bl)">$113</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-wburg"><div class="bd-row"><span>Total Airbnb</span><span>~$450 split 4 ways</span></div><div class="bd-row"><span>Payment 2</span><span>Jul 22 · $112.50</span></div><div class="bd-row"><span>Payment 3</span><span>Aug 5 · $112.50</span></div><div class="bd-row"><span>Payment 4</span><span>Aug 19 · $112.50</span></div><div class="bd-insight">💡 Klarna is what makes this paycheck work. Only $112.50 now vs $450 upfront.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-busch')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--bl)"></div><div class="bill-tap-info"><div class="bill-tap-name">Busch Gardens tickets × 2</div><div class="bill-tap-sub">Buy online — save ~$40</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--bl)">$178</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-busch"><div class="bd-row"><span>Online price</span><span>~$89/person</span></div><div class="bd-row"><span>Gate price</span><span>~$109/person — overpaying</span></div><div class="bd-row"><span>Best day</span><span>Thu Jul 9 — shortest lines</span></div><div class="bd-insight">💡 Buy at buschgardens.com before you leave. $40 savings just for booking in advance.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-trip-food')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--mu)"></div><div class="bill-tap-info"><div class="bill-tap-name">Trip food + gas + gift</div><div class="bill-tap-sub">Williamsburg + Richmond Jul 8–11</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$295</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-trip-food"><div class="bd-row"><span>Food (3 days)</span><span>$200</span></div><div class="bd-row"><span>Gas (~2.5hrs each way)</span><span>$45</span></div><div class="bd-row"><span>Bree's housewarming gift</span><span>$50</span></div><div class="bd-insight">💡 Cook one meal at the Airbnb to save on food costs. Williamsburg has good grocery options near Colonial area.</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0 0;border-top:.5px solid var(--b);margin-top:4px;font-size:14px;font-weight:500">
+        <span>Buffer remaining Jul 8–22</span><span style="color:var(--gn);font-size:16px;font-weight:700">$305</span>
+      </div>
+    </div>
   </div>
-  <span class="sl">credit cards</span>
-  <div class="card">
-    <div class="br2"><div class="blbl">Cap One Platinum</div><div style="color:var(--rd)">$1,009 · closes 11th</div></div>
-    <div class="br2"><div class="blbl">Credit One Visa</div><div style="color:var(--rd)">$331 · closes 14th</div></div>
-    <div class="br2"><div class="blbl">Cap One Quicksilver</div><div style="color:var(--rd)">$254 · closes 18th</div></div>
+
+  <!-- BILLS -->
+  <div id="bpanel-bills" style="display:none">
+    <div class="mg">
+      <div class="mc"><div class="ml">monthly fixed bills</div><div class="mv" style="color:var(--rd)">$2,639</div><div class="ms2">rent + car + insurance + loans</div></div>
+      <div class="mc"><div class="ml">discretionary</div><div class="mv" style="color:var(--am)">$1,303</div><div class="ms2">breathing room</div></div>
+    </div>
+    <span class="sl">fixed bills — tap to see details</span>
+    <div class="card">
+      <div class="bill-tap" onclick="toggleBillDetail('bd-rent2')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--ac)"></div><div class="bill-tap-info"><div class="bill-tap-name">🏠 Rent (BILT)</div><div class="bill-tap-sub">Due 1st — paycheck Sept 30 is tightest</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$1,285</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-rent2"><div class="bd-row"><span>Due</span><span>1st of month</span></div><div class="bd-row"><span>Pay via</span><span>BILT card for points</span></div><div class="bd-row"><span>Lease ends</span><span>May 2027</span></div><div class="bd-insight">💡 BILT earns points on rent — use the BILT card so every payment builds toward travel rewards.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-energy')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--bl)"></div><div class="bill-tap-info"><div class="bill-tap-name">⚡ Dominion Energy</div><div class="bill-tap-sub">Due 15th · paid Jun 22 ✓</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$190</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-energy"><div class="bd-row"><span>Last payment</span><span>Jun 22 · $189.78 ✓</span></div><div class="bd-row"><span>Due</span><span>15th of month</span></div><div class="bd-row"><span>Tightest month</span><span>Oct 14 paycheck → Oct 15 due</span></div><div class="bd-insight">⚠️ October is your tightest month — energy bill due Oct 15, only 1 day after the Oct 14 paycheck. Pay same day.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-car2')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--rd)"></div><div class="bill-tap-info"><div class="bill-tap-name">🚗 Car payment</div><div class="bill-tap-sub">Due 17th · 14.21% APR</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--rd)">$481</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-car2"><div class="bd-row"><span>Due</span><span>17th of month</span></div><div class="bd-row"><span>Balance</span><span>$20,093 remaining</span></div><div class="bd-row"><span>Interest paid</span><span style="color:var(--rd)">$3,737 in 14 months</span></div><div class="bd-row"><span>Each payment</span><span style="color:var(--rd)">55% goes to interest</span></div><div class="bd-row"><span>Refinance target</span><span>Nov 2026 → 7–9% saves $4k+</span></div><div class="bd-insight">🔥 This is your most expensive bill after rent. Refinancing in Nov 2026 after CC payoff could free up $100+/month permanently.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-ins2')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--am)"></div><div class="bill-tap-info"><div class="bill-tap-name">🛡️ Car insurance</div><div class="bill-tap-sub">Due 22nd · OVERDUE RIGHT NOW</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--rd)">$434</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-ins2"><div class="bd-row"><span>Provider</span><span>Bristol West</span></div><div class="bd-row"><span>Status</span><span style="color:var(--rd)">OVERDUE — due Jun 22</span></div><div class="bd-row"><span>Oct 22 renewal</span><span>Pay $2,604 upfront to save on fees</span></div><div class="bd-insight">⚠️ Pay today. In October, pay the full 6-month premium upfront ($2,604) — saves on installment fees.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-phone2')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--mu)"></div><div class="bill-tap-info"><div class="bill-tap-name">📱 Phone</div><div class="bill-tap-sub">Paid Jun 16 ✓</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$67</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-phone2"><div class="bd-row"><span>Last paid</span><span>Jun 16 · $67 ✓</span></div><div class="bd-insight">✓ On track.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-wifi2')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--mu)"></div><div class="bill-tap-info"><div class="bill-tap-name">📶 Wifi (Verizon Fios)</div><div class="bill-tap-sub">Paid Jun 15 · $62.50 ✓</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$70</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-wifi2"><div class="bd-row"><span>Last paid</span><span>Jun 15 · $62.50 ✓</span></div><div class="bd-row"><span>Contract</span><span>36-month promo — locked in</span></div><div class="bd-insight">✓ Good rate, locked in for 3 years. Don't cancel.</div></div>
+      </div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-loans')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--bl)"></div><div class="bill-tap-info"><div class="bill-tap-name">💼 401k loans (pre-paycheck)</div><div class="bill-tap-sub">$123.44/paycheck · auto-deducted</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--bl)">$247/mo</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-loans"><div class="bd-row"><span>Loan 01 (9.5%)</span><span>$7,424 · $102.80/check · ends Aug 2029</span></div><div class="bd-row"><span>Loan 02 (9.0%)</span><span>$1,609 · $20.64/check · ends Nov 2029</span></div><div class="bd-row"><span>Risk</span><span style="color:var(--rd)">Both end AFTER law school start</span></div><div class="bd-insight">⚠️ CRITICAL: Both loans must be fully paid before leaving Capital One in 2029 or face ~$3,161 in taxes + penalties. Aggressively pay in 2028.</div></div>
+      </div>
+    </div>
+    <div class="alert ar"><strong>Car at 14.21% APR.</strong> $237 of every $481 payment is pure interest. Refinance Nov 2026 after CC payoff — even 10% saves you $2,500.</div>
   </div>
-  <div class="alert aa"><strong>401k loans: $246.88/mo</strong> Pre-paycheck. Pay both off before leaving Capital One in 2029 or face ~$3,161 in penalties.</div>
-  <div class="alert ar"><strong>Car at 14.21% APR</strong> $237/mo pure interest. Refinance Nov 2026 — saves $3,600–$4,200.</div>
+
+  <!-- SPENDING INSIGHTS -->
+  <div id="bpanel-spend" style="display:none">
+    <div class="mg">
+      <div class="mc"><div class="ml">june spending</div><div class="mv" style="color:var(--rd)">$1,815</div><div class="ms2">excl. transfers</div></div>
+      <div class="mc"><div class="ml">biggest category</div><div class="mv" style="color:var(--am)">Dining</div><div class="ms2">$348 this month</div></div>
+    </div>
+    <div class="alert aa"><strong>Food + entertainment this month: $490.</strong> That's $245 per paycheck going to eating out and fun. Your budget allows $600 for food/misc — you're at $490 just on dining out and D&B.</div>
+    <span class="sl">june spending by category</span>
+    <div class="card">
+      <div class="cat-row" onclick="toggleCat('cat-dining')">
+        <div class="cat-main">
+          <div class="cat-icon" style="background:var(--rdd)">🍽️</div>
+          <div class="cat-info">
+            <div class="cat-name">Dining out</div>
+            <div class="cat-bar-wrap"><div class="cat-bar"><div class="cat-bar-fill" style="width:100%;background:var(--rd)"></div></div></div>
+          </div>
+          <div class="cat-right"><div style="font-size:15px;font-weight:600;color:var(--rd)">$348</div><div class="chevron">›</div></div>
+        </div>
+        <div class="cat-detail" id="cat-dining">
+          <div class="txn-row"><span>DoorDash</span><span style="color:var(--rd)">$71.69</span></div>
+          <div class="txn-row"><span>Quickfire Japanese</span><span>$31.13</span></div>
+          <div class="txn-row"><span>Tropical Smoothie</span><span>$27.66</span></div>
+          <div class="txn-row"><span>Chick-fil-A</span><span>$26.44</span></div>
+          <div class="txn-row"><span>Jersey Mike's (×2)</span><span>$25.22</span></div>
+          <div class="txn-row"><span>Van Leeuwen</span><span>$19.87</span></div>
+          <div class="txn-row"><span>Chipotle</span><span>$19.58</span></div>
+          <div class="txn-row"><span>Cook Out</span><span>$19.51</span></div>
+          <div class="txn-row"><span>McDonald's (×4)</span><span>$61.76</span></div>
+          <div class="txn-row"><span>Others</span><span>$45.98</span></div>
+          <div class="cat-insight">📊 DoorDash alone is $72. Every DoorDash order costs ~30% more than going to pick it up. 2 fewer DoorDash orders/month = $40+ saved.</div>
+        </div>
+      </div>
+      <div class="cat-row" onclick="toggleCat('cat-vehicle')">
+        <div class="cat-main">
+          <div class="cat-icon" style="background:var(--abd)">🚗</div>
+          <div class="cat-info">
+            <div class="cat-name">Vehicle (car payment)</div>
+            <div class="cat-bar-wrap"><div class="cat-bar"><div class="cat-bar-fill" style="width:75%;background:var(--am)"></div></div></div>
+          </div>
+          <div class="cat-right"><div style="font-size:15px;font-weight:600;color:var(--am)">$508</div><div class="chevron">›</div></div>
+        </div>
+        <div class="cat-detail" id="cat-vehicle">
+          <div class="txn-row"><span>Car payment (Jun 16)</span><span>$481.29</span></div>
+          <div class="txn-row"><span>EXOS Fitness (Cap One)</span><span>$20.00</span></div>
+          <div class="txn-row"><span>Parking (15th St)</span><span>$6.99</span></div>
+          <div class="cat-insight">🔥 $237 of that $481 car payment was pure interest this month. Refinancing from 14.21% to 8% saves ~$100/month — that's $1,200/year back in your pocket.</div>
+        </div>
+      </div>
+      <div class="cat-row" onclick="toggleCat('cat-util')">
+        <div class="cat-main">
+          <div class="cat-icon" style="background:var(--bld)">⚡</div>
+          <div class="cat-info">
+            <div class="cat-name">Utilities</div>
+            <div class="cat-bar-wrap"><div class="cat-bar"><div class="cat-bar-fill" style="width:70%;background:var(--bl)"></div></div></div>
+          </div>
+          <div class="cat-right"><div style="font-size:15px;font-weight:600;color:var(--bl)">$252</div><div class="chevron">›</div></div>
+        </div>
+        <div class="cat-detail" id="cat-util">
+          <div class="txn-row"><span>Dominion Energy (Jun 22)</span><span>$189.78</span></div>
+          <div class="txn-row"><span>Verizon Fios (Jun 15)</span><span>$62.50</span></div>
+          <div class="cat-insight">✓ These are fixed and reasonable. Energy could be lower — check if you're on the right rate plan with Dominion.</div>
+        </div>
+      </div>
+      <div class="cat-row" onclick="toggleCat('cat-shop')">
+        <div class="cat-main">
+          <div class="cat-icon" style="background:var(--ad)">🛒</div>
+          <div class="cat-info">
+            <div class="cat-name">Shopping (Costco)</div>
+            <div class="cat-bar-wrap"><div class="cat-bar"><div class="cat-bar-fill" style="width:53%;background:var(--ac)"></div></div></div>
+          </div>
+          <div class="cat-right"><div style="font-size:15px;font-weight:600;color:var(--al)">$191</div><div class="chevron">›</div></div>
+        </div>
+        <div class="cat-detail" id="cat-shop">
+          <div class="txn-row"><span>Costco (Jun 15)</span><span>$187.57</span></div>
+          <div class="txn-row"><span>Costco misc</span><span>$3.84</span></div>
+          <div class="cat-insight">💡 Costco is good value — bulk buying saves money long-term. When you get the Costco Citi card in Q1 2027 you'll earn 2% back on all Costco purchases.</div>
+        </div>
+      </div>
+      <div class="cat-row" onclick="toggleCat('cat-ent')">
+        <div class="cat-main">
+          <div class="cat-icon" style="background:var(--pkd)">🎮</div>
+          <div class="cat-info">
+            <div class="cat-name">Entertainment</div>
+            <div class="cat-bar-wrap"><div class="cat-bar"><div class="cat-bar-fill" style="width:40%;background:var(--pk)"></div></div></div>
+          </div>
+          <div class="cat-right"><div style="font-size:15px;font-weight:600;color:var(--pk)">$143</div><div class="chevron">›</div></div>
+        </div>
+        <div class="cat-detail" id="cat-ent">
+          <div class="txn-row"><span>Dave & Buster's (Jun 21)</span><span style="color:var(--rd)">$82.61</span></div>
+          <div class="txn-row"><span>Dave & Buster's (Jun 22)</span><span style="color:var(--rd)">$60.00</span></div>
+          <div class="cat-insight">⚠️ Dave & Buster's twice in 2 days = $143. That's 1 Chili's shift worth of income spent in one weekend. Tight periods like now (before Jul 8) are when this really hurts.</div>
+        </div>
+      </div>
+      <div class="cat-row" onclick="toggleCat('cat-gas')">
+        <div class="cat-main">
+          <div class="cat-icon" style="background:var(--gd)">⛽</div>
+          <div class="cat-info">
+            <div class="cat-name">Gas</div>
+            <div class="cat-bar-wrap"><div class="cat-bar"><div class="cat-bar-fill" style="width:31%;background:var(--gn)"></div></div></div>
+          </div>
+          <div class="cat-right"><div style="font-size:15px;font-weight:600;color:var(--gn)">$112</div><div class="chevron">›</div></div>
+        </div>
+        <div class="cat-detail" id="cat-gas">
+          <div class="txn-row"><span>Costco Gas (Jun 15)</span><span>$51.75</span></div>
+          <div class="txn-row"><span>Costco Gas (Jun 13)</span><span>$37.59</span></div>
+          <div class="txn-row"><span>Costco Gas (Jun 15)</span><span>$22.19</span></div>
+          <div class="cat-insight">💡 Smart using Costco Gas — it's typically $0.20-0.40/gallon cheaper. When you get the Costco Citi card you'll earn 5% back on Costco gas.</div>
+        </div>
+      </div>
+      <div class="cat-row" onclick="toggleCat('cat-groc')">
+        <div class="cat-main">
+          <div class="cat-icon" style="background:var(--gd)">🥦</div>
+          <div class="cat-info">
+            <div class="cat-name">Groceries</div>
+            <div class="cat-bar-wrap"><div class="cat-bar"><div class="cat-bar-fill" style="width:21%;background:var(--gn)"></div></div></div>
+          </div>
+          <div class="cat-right"><div style="font-size:15px;font-weight:600;color:var(--gn)">$75</div><div class="chevron">›</div></div>
+        </div>
+        <div class="cat-detail" id="cat-groc">
+          <div class="txn-row"><span>Giant Food (×3)</span><span>$64.69</span></div>
+          <div class="txn-row"><span>Safeway</span><span>$10.08</span></div>
+          <div class="cat-insight">📊 $75 on groceries vs $348 on dining out. You're eating out 4.6x more than you're cooking. Shifting even 20% of dining to groceries saves ~$50/month.</div>
+        </div>
+      </div>
+      <div class="cat-row" onclick="toggleCat('cat-subs')">
+        <div class="cat-main">
+          <div class="cat-icon" style="background:var(--s2)">📱</div>
+          <div class="cat-info">
+            <div class="cat-name">Subscriptions</div>
+            <div class="cat-bar-wrap"><div class="cat-bar"><div class="cat-bar-fill" style="width:18%;background:var(--mu)"></div></div></div>
+          </div>
+          <div class="cat-right"><div style="font-size:15px;font-weight:600">$64</div><div class="chevron">›</div></div>
+        </div>
+        <div class="cat-detail" id="cat-subs">
+          <div class="txn-row"><span>ESPN (Cash App)</span><span>$29.99</span></div>
+          <div class="txn-row"><span>Claude / Anthropic</span><span>$20.00</span></div>
+          <div class="txn-row"><span>Apple (×2)</span><span>$14.16</span></div>
+          <div class="cat-insight">💡 $30/month on ESPN — worth auditing. Claude subscription is helping you build your financial plan so that one's an investment 😄</div>
+        </div>
+      </div>
+    </div>
+    <div class="alert ag"><strong>Biggest opportunity: dining out.</strong> You spent $348 eating out this month vs $75 on groceries. Cooking 3 more meals a week saves ~$80/month — that's close to a Chili's shift.</div>
+  </div>
 </div>
 
 <!-- DEBTS -->
@@ -385,6 +720,113 @@ select{width:100%;background:var(--s2);border:.5px solid var(--b);border-radius:
 </div>
 
 <!-- NAV -->
+<!-- PAYCHECKS -->
+<div id="panel-paycheck" class="panel">
+  <div class="hdr">
+    <div class="eyebrow">budget</div>
+    <div class="h1">Paychecks</div>
+    <div class="hsub">Every dollar allocated</div>
+  </div>
+  <div id="chat-reply-paycheck"></div>
+
+  <div style="display:flex;gap:8px;padding:0 16px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none">
+    <button id="ptab-p1" style="font-size:13px;padding:7px 14px;border-radius:99px;border:.5px solid var(--ac);background:var(--ad);color:var(--al);cursor:pointer;white-space:nowrap;font-family:inherit" onclick="showPTab('p1')">Jun 24 check</button>
+    <button id="ptab-p2" style="font-size:13px;padding:7px 14px;border-radius:99px;border:.5px solid var(--b);background:transparent;color:var(--mu);cursor:pointer;white-space:nowrap;font-family:inherit" onclick="showPTab('p2')">Jul 8 check</button>
+    <button id="ptab-klarna" style="font-size:13px;padding:7px 14px;border-radius:99px;border:.5px solid var(--b);background:transparent;color:var(--mu);cursor:pointer;white-space:nowrap;font-family:inherit" onclick="showPTab('klarna')">Klarna 💳</button>
+  </div>
+
+  <!-- JUN 24 -->
+  <div id="ppanel-p1">
+    <div style="background:linear-gradient(135deg,#1A1535 0%,#111118 100%);border:.5px solid rgba(139,124,246,.25);border-radius:16px;padding:18px;margin:0 16px 12px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(139,124,246,.15) 0%,transparent 70%);pointer-events:none"></div>
+      <div style="font-size:12px;color:var(--al);opacity:.8;margin-bottom:4px;font-weight:500">Checking balance · Jun 24 paycheck</div>
+      <div style="font-size:36px;font-weight:700;letter-spacing:-.02em">$2,097.55</div>
+      <div style="font-size:13px;color:var(--mu);margin-top:6px">After paycheck + Chili's landed</div>
+    </div>
+    <div class="alert ar" style="margin:0 16px 10px"><strong>Car insurance OVERDUE.</strong> Bristol West was due Jun 22 — pay $434 immediately.</div>
+    <span class="sl">bills to pay now</span>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--rd);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Car insurance — Bristol West</div><div style="font-size:11px;color:var(--mu)">4 days overdue · pay TODAY</div></div><div style="font-size:14px;font-weight:600;color:var(--rd)">$434.00</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--am);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Rent (BILT)</div><div style="font-size:11px;color:var(--mu)">Due July 1 — 5 days</div></div><div style="font-size:14px;font-weight:600;color:var(--am)">$1,285.00</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--mu);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Phone</div></div><div style="font-size:14px;font-weight:600">$67.00</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--mu);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Wifi (Fios)</div></div><div style="font-size:14px;font-weight:600">$70.00</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0"><div style="width:8px;height:8px;border-radius:50%;background:var(--mu);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">CC minimums (3 cards)</div></div><div style="font-size:14px;font-weight:600">$75.00</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;border-top:.5px solid var(--b);margin-top:4px"><span style="font-size:14px;font-weight:500">Total bills</span><span style="font-size:16px;font-weight:700;color:var(--rd)">$1,931.00</span></div>
+    </div>
+    <div style="background:var(--s2);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin:0 16px 10px">
+      <div><div style="font-size:12px;color:var(--mu)">Left until Jul 8</div><div style="font-size:26px;font-weight:700;color:var(--am)">$166.55</div><div style="font-size:11px;color:var(--mu);margin-top:2px">12 days · tight</div></div>
+      <div style="text-align:right"><div style="font-size:12px;color:var(--mu)">Bridge from savings</div><div style="font-size:18px;font-weight:600;color:var(--gn)">+$150.00</div><div style="font-size:11px;color:var(--mu);margin-top:2px">Repay Jul 8</div></div>
+    </div>
+    <div class="alert aa" style="margin:0 16px 10px"><strong>Transfer $150 from savings today</strong> as a bridge. That gives you ~$316 to get to July 8. Chili's $268 in savings stays untouched — that's your travel fund seed.</div>
+  </div>
+
+  <!-- JUL 8 -->
+  <div id="ppanel-p2" style="display:none">
+    <div style="background:linear-gradient(135deg,#1A1535 0%,#111118 100%);border:.5px solid rgba(139,124,246,.25);border-radius:16px;padding:18px;margin:0 16px 12px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(139,124,246,.15) 0%,transparent 70%);pointer-events:none"></div>
+      <div style="font-size:12px;color:var(--al);opacity:.8;margin-bottom:4px;font-weight:500">Jul 8 paycheck — Capital One</div>
+      <div style="font-size:36px;font-weight:700;letter-spacing:-.02em">$2,471.42</div>
+      <div style="font-size:13px;color:var(--mu);margin-top:6px">Hits morning of Jul 8 — departure day for Williamsburg</div>
+    </div>
+    <div class="alert ag" style="margin:0 16px 10px"><strong>Klarna saves this paycheck.</strong> Only $112.50 due at Airbnb booking instead of $450 upfront — that's what makes everything work.</div>
+    <span class="sl">every dollar allocated</span>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--gn);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Repay savings bridge</div><div style="font-size:11px;color:var(--mu)">Restore the $150 borrowed</div></div><div style="font-size:14px;font-weight:600;color:var(--gn)">$150.00</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--rd);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">IRS payment</div><div style="font-size:11px;color:var(--mu)">irs.gov — first thing Jul 8</div></div><div style="font-size:14px;font-weight:600;color:var(--rd)">$300.00</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--am);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Car payment</div><div style="font-size:11px;color:var(--mu)">Due Jul 17 — pay BEFORE leaving</div></div><div style="font-size:14px;font-weight:600;color:var(--am)">$481.29</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--pk);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">NOLA Airbnb — Indya's cousin</div><div style="font-size:11px;color:var(--mu)">Due Jul 15 · pay immediately Jul 8</div></div><div style="font-size:14px;font-weight:600;color:var(--pk)">$400.00</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--bl);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Williamsburg Airbnb (Klarna 1 of 4)</div><div style="font-size:11px;color:var(--mu)">First installment at booking</div></div><div style="font-size:14px;font-weight:600;color:var(--bl)">$112.50</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--bl);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Busch Gardens tickets × 2</div><div style="font-size:11px;color:var(--mu)">Buy online — save ~$40 vs gate</div></div><div style="font-size:14px;font-weight:600;color:var(--bl)">$178.00</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--bl);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Trip food + dining (3 days)</div><div style="font-size:11px;color:var(--mu)">Williamsburg + Richmond</div></div><div style="font-size:14px;font-weight:600;color:var(--bl)">$200.00</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--mu);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Gas · Bree's gift · CC minimums · daily spending</div></div><div style="font-size:14px;font-weight:600">$345.00</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;border-top:.5px solid var(--b);margin-top:4px"><span style="font-size:14px;font-weight:500">Buffer remaining</span><span style="font-size:16px;font-weight:700;color:var(--gn)">$304.63</span></div>
+    </div>
+    <div class="alert aa" style="margin:0 16px 10px"><strong>Jul 8 morning checklist — do these BEFORE getting in the car:</strong> Pay IRS · Pay car payment · Pay NOLA Airbnb $400 · Book Williamsburg Airbnb on Klarna · Buy Busch Gardens tickets online. Then drive.</div>
+    <span class="sl">key dates jul 8–22</span>
+    <div class="card">
+      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 8</div><div><div style="font-size:13px;font-weight:500">Execute payments + drive to Williamsburg</div></div></div>
+      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 9</div><div><div style="font-size:13px;font-weight:500">🎢 Busch Gardens all day</div></div></div>
+      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 10</div><div><div style="font-size:13px;font-weight:500">🌿 Slow reset day — Colonial Williamsburg</div></div></div>
+      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 11</div><div><div style="font-size:13px;font-weight:500">🏠 Richmond — Bree's housewarming</div></div></div>
+      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 13</div><div><div style="font-size:13px;font-weight:500">🎵 Usher & Chris Brown — FedEx Field 7pm</div></div></div>
+      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--gn);font-weight:600;min-width:50px;padding-top:1px">Jul 15</div><div><div style="font-size:13px;font-weight:500">NOLA Airbnb due ✓ (already paid Jul 8)</div></div></div>
+      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--gn);font-weight:600;min-width:50px;padding-top:1px">Jul 17</div><div><div style="font-size:13px;font-weight:500">Car payment due ✓ (already paid Jul 8)</div></div></div>
+      <div style="display:flex;gap:12px;padding:9px 0"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 22</div><div><div style="font-size:13px;font-weight:500">💰 Next paycheck + Klarna payment 2</div></div></div>
+    </div>
+  </div>
+
+  <!-- KLARNA -->
+  <div id="ppanel-klarna" style="display:none">
+    <div style="background:linear-gradient(135deg,#1A2035 0%,#111118 100%);border:.5px solid rgba(96,165,250,.2);border-radius:16px;padding:18px;margin:0 16px 12px">
+      <div style="font-size:12px;color:var(--bl);opacity:.8;margin-bottom:4px;font-weight:500">Williamsburg Airbnb · split 4 ways</div>
+      <div style="font-size:36px;font-weight:700;letter-spacing:-.02em">$450.00</div>
+      <div style="font-size:13px;color:var(--mu);margin-top:6px">$112.50 × 4 payments over 6 weeks</div>
+    </div>
+    <span class="sl">payment schedule</span>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:.5px solid var(--b)">
+        <div><div style="font-size:13px;font-weight:500">Payment 1 — Jul 8</div><div style="font-size:11px;color:var(--mu);margin-top:1px">At booking · from Jul 8 paycheck</div></div>
+        <div style="text-align:right"><div style="font-size:14px;font-weight:600;color:var(--gn)">$112.50</div><div style="font-size:10px;color:var(--gn);margin-top:2px">✓ budgeted</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:.5px solid var(--b)">
+        <div><div style="font-size:13px;font-weight:500">Payment 2 — Jul 22</div><div style="font-size:11px;color:var(--mu);margin-top:1px">From Jul 22 paycheck</div></div>
+        <div style="font-size:14px;font-weight:600;color:var(--mu)">$112.50</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:.5px solid var(--b)">
+        <div><div style="font-size:13px;font-weight:500">Payment 3 — Aug 5</div><div style="font-size:11px;color:var(--mu);margin-top:1px">From Aug 5 paycheck</div></div>
+        <div style="font-size:14px;font-weight:600;color:var(--mu)">$112.50</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">
+        <div><div style="font-size:13px;font-weight:500">Payment 4 — Aug 19</div><div style="font-size:11px;color:var(--mu);margin-top:1px">From Aug 19 paycheck</div></div>
+        <div style="font-size:14px;font-weight:600;color:var(--mu)">$112.50</div>
+      </div>
+      <div style="height:6px;background:var(--s2);border-radius:99px;overflow:hidden;margin:10px 0 6px"><div style="height:100%;width:25%;border-radius:99px;background:var(--gn)"></div></div>
+      <div style="font-size:11px;color:var(--mu)">$112.50 due now · $337.50 remaining over 6 weeks</div>
+    </div>
+    <div class="alert ab" style="margin:0 16px 10px">This tab is for your eyes only — not on the shared calendar. Klarna payments will auto-charge whatever card you use at booking. Set a reminder for each date so you're not caught off guard.</div>
+  </div>
+</div>
+
 <nav>
   <div class="ni active" onclick="sw('home',this)"><div class="ni-i">🏠</div><span class="ni-l">Home</span></div>
   <div class="ni" onclick="sw('events',this)"><div class="ni-i">📅</div><span class="ni-l">Events</span></div>
@@ -392,6 +834,7 @@ select{width:100%;background:var(--s2);border:.5px solid var(--b);border-radius:
   <div class="ni" onclick="sw('debts',this)"><div class="ni-i">📉</div><span class="ni-l">Debts</span></div>
   <div class="ni" onclick="sw('chilis',this)"><div class="ni-i">🌶️</div><span class="ni-l">Chili's</span></div>
   <div class="ni" onclick="sw('journey',this)"><div class="ni-i">🗺️</div><span class="ni-l">Journey</span></div>
+  <div class="ni" onclick="sw('paycheck',this)"><div class="ni-i">💵</div><span class="ni-l">Paychecks</span></div>
 </nav>
 
 <!-- CHAT BAR -->
@@ -431,6 +874,8 @@ const DEFAULT_EVENTS=[
   {id:'e4',e:'🎂',n:"Skyy's 21st Surprise Pool Party",d:'2026-06-27T14:00:00',tx:'6807 Pamela Ln, Clinton MD · 2–8pm · bring a towel',c:'var(--pk)',cf:'e3',status:'undecided'},
   {id:'e5',e:'🏃',n:'Firecracker 10K',d:'2026-07-04T06:00:00',tx:'Lake Elkhorn, Columbia MD · leave 5:15am · packet pickup race morning',c:'var(--gn)',cf:'e6',status:'going'},
   {id:'e6',e:'👋',n:"Caleb's Going Away Party",d:'2026-07-04T14:00:00',tx:'Jul 4 afternoon · location TBD',c:'var(--am)',cf:'e5',status:'undecided'},
+  {id:'e15',e:'🏰',n:'Williamsburg Trip',d:'2026-07-08T12:00:00',tx:'Airbnb on Klarna · Busch Gardens Jul 9 · slow reset day Jul 10 · drive to Richmond Jul 11',c:'var(--bl)',cf:null,status:'going'},
+  {id:'e16',e:'🏠',n:"Bree's Housewarming — Richmond",d:'2026-07-11T14:00:00',tx:'~50min from Williamsburg · bring housewarming gift ($50 budgeted)',c:'var(--gn)',cf:null,status:'going'},
   {id:'e7',e:'🎵',n:'Usher & Chris Brown',d:'2026-07-13T19:00:00',tx:'FedEx Field, Landover MD · $425/person · paid ✓ · $35 parking',c:'var(--al)',cf:null,status:'going'},
   {id:'e8',e:'🎾',n:'DC Open Tennis',d:'2026-07-25T12:00:00',tx:'Rock Creek Park Tennis Center · with Indya',c:'var(--gn)',cf:null,status:'going'},
   {id:'e9',e:'👑',n:"Indya — Kings Dominion",d:'2026-07-26T09:00:00',tx:"Indya's family trip · may visit dad's new house",c:'var(--bl)',cf:null,status:'going'},
@@ -496,6 +941,40 @@ const pct=(v,t)=>Math.min(100,Math.round(v/t*100));
 const daysUntil=d=>Math.max(0,Math.round((new Date(d)-new Date())/86400000));
 const fmtDate=d=>new Date(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 
+function showBTab(id,el){
+  ['pay','bills','spend'].forEach(t=>{
+    document.getElementById('bpanel-'+t).style.display=t===id?'block':'none';
+  });
+  document.querySelectorAll('.btab').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  else document.getElementById('btab-'+id).classList.add('active');
+}
+function toggleBillDetail(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const isOpen=el.classList.contains('open');
+  // close all others
+  document.querySelectorAll('.bill-detail').forEach(d=>d.classList.remove('open'));
+  if(!isOpen)el.classList.add('open');
+}
+function toggleCat(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const isOpen=el.classList.contains('open');
+  document.querySelectorAll('.cat-detail').forEach(d=>d.classList.remove('open'));
+  if(!isOpen)el.classList.add('open');
+}
+function showPTab(id){
+  ['p1','p2','klarna'].forEach(t=>{
+    document.getElementById('ppanel-'+t).style.display=t===id?'block':'none';
+    const btn=document.getElementById('ptab-'+t);
+    if(btn){
+      btn.style.background=t===id?'var(--ad)':'transparent';
+      btn.style.borderColor=t===id?'var(--ac)':'var(--b)';
+      btn.style.color=t===id?'var(--al)':'var(--mu)';
+    }
+  });
+}
 function sw(n,el){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('panel-'+n).classList.add('active');
