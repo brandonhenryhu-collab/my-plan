@@ -136,6 +136,8 @@ nav{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);width:100%;ma
 .btab.active{background:var(--ad);border-color:var(--ac);color:var(--al)}
 /* TAPPABLE BILLS */
 .bill-tap{border-bottom:.5px solid var(--b);cursor:pointer}
+.td-filter{font-size:12px;padding:6px 12px;border-radius:99px;border:.5px solid var(--b);background:transparent;color:var(--mu);cursor:pointer;font-family:inherit;transition:all .2s}
+.td-filter.active{background:var(--ad);border-color:var(--ac);color:var(--al)}
 .bill-tap:last-child{border-bottom:none}
 .bill-tap-main{display:flex;align-items:center;gap:10px;padding:11px 0}
 .dot-sm{width:8px;height:8px;border-radius:50%;flex-shrink:0}
@@ -207,6 +209,60 @@ select{width:100%;background:var(--s2);border:.5px solid var(--b);border-radius:
     <div class="hsub" id="today-date"></div>
   </div>
   <div id="chat-reply-home"></div>
+
+  <!-- DAILY VIBE -->
+  <span class="sl">today's vibe</span>
+
+  <!-- HOROSCOPE — compact -->
+  <div id="horoscope-card" style="background:linear-gradient(135deg,#1A1230 0%,#111118 100%);border:.5px solid rgba(139,124,246,.3);border-radius:16px;padding:14px;margin:0 16px 10px">
+    <div style="display:flex;align-items:flex-start;gap:10px">
+      <div style="font-size:22px;flex-shrink:0;margin-top:2px">♊</div>
+      <div style="flex:1">
+        <div style="font-size:11px;color:var(--al);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px">Gemini · <span id="horoscope-date">Today</span></div>
+        <div style="font-size:13px;color:var(--t);line-height:1.5" id="horoscope-text">Loading...</div>
+        <div style="display:flex;gap:8px;margin-top:10px" id="horoscope-stats"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPOTIFY -->
+  <div id="spotify-section" style="margin:0 16px 10px">
+    <!-- Not connected state -->
+    <div id="spotify-connect" style="background:var(--s1);border:.5px solid var(--b);border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px">
+      <div style="width:40px;height:40px;border-radius:12px;background:#1DB954;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🎵</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600;color:var(--t)">Connect Spotify</div>
+        <div style="font-size:12px;color:var(--mu);margin-top:2px">See your current song + top tracks</div>
+      </div>
+      <button onclick="connectSpotify()" style="background:#1DB954;border:none;border-radius:10px;padding:9px 14px;color:#000;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Connect</button>
+    </div>
+    <!-- Connected state -->
+    <div id="spotify-player" style="display:none">
+      <!-- Now playing -->
+      <div id="spotify-now-playing" style="background:var(--s1);border:.5px solid rgba(29,185,84,.3);border-radius:16px;padding:14px;margin-bottom:8px">
+        <div style="font-size:11px;color:#1DB954;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">▶ Now Playing</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <img id="now-playing-art" src="" style="width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--s2)" />
+          <div style="flex:1;min-width:0">
+            <div id="now-playing-track" style="font-size:14px;font-weight:600;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+            <div id="now-playing-artist" style="font-size:12px;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+          </div>
+          <a id="now-playing-link" href="#" target="_blank" style="background:#1DB954;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;color:#000;text-decoration:none;flex-shrink:0">Open</a>
+        </div>
+      </div>
+      <!-- Top tracks -->
+      <div style="background:var(--s1);border:.5px solid var(--b);border-radius:16px;padding:14px;margin-bottom:8px">
+        <div style="font-size:11px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">🔥 Your Top Tracks Right Now</div>
+        <div id="spotify-top-tracks"></div>
+      </div>
+      <!-- Recently played -->
+      <div style="background:var(--s1);border:.5px solid var(--b);border-radius:16px;padding:14px">
+        <div style="font-size:11px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">🕐 Recently Played</div>
+        <div id="spotify-recent"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="streak">
     <div class="snum" id="snum">0</div>
     <div style="flex:1"><div style="font-size:14px;font-weight:500">day streak</div><div style="font-size:11px;color:var(--mu);margin-top:2px">Show up every day</div></div>
@@ -233,17 +289,82 @@ select{width:100%;background:var(--s2);border:.5px solid var(--b);border-radius:
 
 <!-- EVENTS + CONFLICTS -->
 <div id="panel-events" class="panel">
-  <div class="hdr">
-    <div class="eyebrow">2026</div>
-    <div class="h1">Events</div>
-    <div class="hsub">Tap a conflict to decide what you're doing</div>
+  <div id="events-list-view">
+    <div class="hdr">
+      <div class="eyebrow">2026</div>
+      <div class="h1">Events</div>
+      <div class="hsub">Tap any trip to plan it out</div>
+    </div>
+    <div id="chat-reply-events"></div>
+    <div id="conflicts-section"></div>
+    <span class="sl">all events</span>
+    <div id="elist"></div>
+    <div style="padding:0 16px;margin-bottom:12px">
+      <button class="btn-primary" onclick="openAddEvent()" style="background:var(--ad);color:var(--al);border:.5px solid var(--ac)">+ Add event</button>
+    </div>
   </div>
-  <div id="chat-reply-events"></div>
-  <div id="conflicts-section"></div>
-  <span class="sl" id="all-events-label">all events</span>
-  <div id="elist"></div>
-  <div style="padding:0 16px;margin-bottom:12px">
-    <button class="btn-primary" onclick="openAddEvent()" style="background:var(--ad);color:var(--al);border:.5px solid var(--ac)">+ Add event</button>
+
+  <!-- TRIP DISCOVERY VIEW -->
+  <div id="trip-detail-view" style="display:none">
+    <div class="hdr" style="display:flex;align-items:center;gap:12px;padding-top:44px">
+      <button onclick="closeTripDetail()" style="background:var(--s2);border:.5px solid var(--b);border-radius:10px;padding:8px 14px;color:var(--t);font-size:13px;cursor:pointer;font-family:inherit">← Back</button>
+      <div>
+        <div class="eyebrow" id="td-eyebrow">trip discovery</div>
+        <div class="h1" id="td-title">Loading...</div>
+      </div>
+    </div>
+
+    <!-- TRIP SUMMARY CARD -->
+    <div class="hero" style="margin:0 16px 12px">
+      <div class="glow"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+        <div>
+          <div class="hero-lbl" id="td-date-label">Date</div>
+          <div style="font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1" id="td-countdown">0</div>
+          <div style="font-size:13px;color:var(--mu);margin-top:6px">days away</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:32px" id="td-emoji">🎉</div>
+          <div style="font-size:12px;color:var(--gn);margin-top:6px;font-weight:500" id="td-budget-label"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <div style="background:rgba(255,255,255,.06);border-radius:8px;padding:8px 10px;flex:1;text-align:center">
+          <div style="font-size:10px;color:var(--mu);margin-bottom:2px">WEATHER</div>
+          <div style="font-size:12px;font-weight:600" id="td-weather">—</div>
+        </div>
+        <div style="background:rgba(255,255,255,.06);border-radius:8px;padding:8px 10px;flex:1;text-align:center">
+          <div style="font-size:10px;color:var(--mu);margin-bottom:2px">BUDGET</div>
+          <div style="font-size:12px;font-weight:600;color:var(--gn)" id="td-budget">—</div>
+        </div>
+        <div style="background:rgba(255,255,255,.06);border-radius:8px;padding:8px 10px;flex:1;text-align:center">
+          <div style="font-size:10px;color:var(--mu);margin-bottom:2px">NIGHTS</div>
+          <div style="font-size:12px;font-weight:600" id="td-nights">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WHAT DO YOU WANT? -->
+    <span class="sl">find things to do</span>
+    <div style="padding:0 16px;margin-bottom:10px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px" id="td-filter-btns">
+        <button class="td-filter active" onclick="setFilter('all',this)">All</button>
+        <button class="td-filter" onclick="setFilter('concerts',this)">🎵 Concerts</button>
+        <button class="td-filter" onclick="setFilter('sports',this)">🏆 Sports</button>
+        <button class="td-filter" onclick="setFilter('shows',this)">🎭 Shows</button>
+        <button class="td-filter" onclick="setFilter('races',this)">🏁 Races</button>
+        <button class="td-filter" onclick="setFilter('food',this)">🍽️ Food</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input id="td-chat-input" style="flex:1;background:var(--s2);border:.5px solid var(--b);border-radius:10px;padding:10px 12px;color:var(--t);font-size:14px;outline:none;font-family:inherit" placeholder="Ask anything... 'jazz shows under $50'" onkeydown="if(event.key==='Enter')searchTrip()" />
+        <button onclick="searchTrip()" style="background:var(--ac);border:none;border-radius:10px;padding:10px 16px;color:white;font-size:14px;font-weight:600;cursor:pointer">→</button>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="td-results" style="padding:0 16px 40px">
+      <div style="font-size:13px;color:var(--mu);text-align:center;padding:20px 0">Tap a filter or ask what you're looking for</div>
+    </div>
   </div>
 </div>
 
@@ -256,16 +377,14 @@ select{width:100%;background:var(--s2);border:.5px solid var(--b);border-radius:
   </div>
   <div id="chat-reply-budget"></div>
 
-  <!-- BUDGET SUB TABS -->
   <div style="display:flex;gap:8px;padding:0 16px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none">
-    <button class="btab active" id="btab-pay" onclick="showBTab('pay',this)">💵 Paychecks</button>
-    <button class="btab" id="btab-bills" onclick="showBTab('bills',this)">📋 Bills</button>
+    <button class="btab active" id="btab-bills" onclick="showBTab('bills',this)">📋 Bills</button>
     <button class="btab" id="btab-spend" onclick="showBTab('spend',this)">📊 Spending</button>
+    <button class="btab" id="btab-pay" onclick="showBTab('pay',this)">💵 Paychecks</button>
   </div>
 
   <!-- PAYCHECKS -->
-  <div id="bpanel-pay">
-    <!-- CURRENT PAYCHECK -->
+  <div id="bpanel-pay" style="display:none">
     <div style="background:linear-gradient(135deg,#1A1535 0%,#111118 100%);border:.5px solid rgba(139,124,246,.25);border-radius:16px;padding:18px;margin:0 16px 10px;position:relative;overflow:hidden">
       <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(139,124,246,.15) 0%,transparent 70%);pointer-events:none"></div>
       <div style="display:flex;justify-content:space-between;align-items:flex-start">
@@ -286,122 +405,57 @@ select{width:100%;background:var(--s2);border:.5px solid var(--b);border-radius:
       <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mu)"><span>Jun 24</span><span>12 days until Jul 8</span></div>
     </div>
     <div class="alert ar" style="margin:0 16px 10px"><strong>Car insurance OVERDUE.</strong> Bristol West due Jun 22 — pay $434 immediately before anything else.</div>
-
-    <!-- CURRENT PAYCHECK ALLOCATION -->
     <span class="sl">jun 24 — every dollar</span>
-    <div class="card" id="pay1-list">
+    <div class="card">
       <div class="bill-tap" onclick="toggleBillDetail('bd-insurance')">
-        <div class="bill-tap-main">
-          <div class="dot-sm" style="background:var(--rd)"></div>
-          <div class="bill-tap-info"><div class="bill-tap-name">Car insurance — Bristol West</div><div class="bill-tap-sub">OVERDUE · pay today</div></div>
-          <div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--rd)">$434</div><div class="chevron">›</div></div>
-        </div>
-        <div class="bill-detail" id="bd-insurance">
-          <div class="bd-row"><span>Provider</span><span>Bristol West</span></div>
-          <div class="bd-row"><span>Due date</span><span style="color:var(--rd)">Jun 22 — 4 days late</span></div>
-          <div class="bd-row"><span>Frequency</span><span>Monthly</span></div>
-          <div class="bd-row"><span>Annual cost</span><span>$5,208/yr · prepay Oct 22 saves fees</span></div>
-          <div class="bd-insight">⚠️ This is your most urgent payment right now. Late fees may apply after grace period.</div>
-        </div>
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--rd)"></div><div class="bill-tap-info"><div class="bill-tap-name">Car insurance — Bristol West</div><div class="bill-tap-sub">OVERDUE · pay today</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--rd)">$434</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-insurance"><div class="bd-row"><span>Provider</span><span>Bristol West</span></div><div class="bd-row"><span>Due date</span><span style="color:var(--rd)">Jun 22 — 4 days late</span></div><div class="bd-row"><span>Annual cost</span><span>$5,208/yr · prepay Oct 22 saves fees</span></div><div class="bd-insight">⚠️ Most urgent payment right now. Late fees may apply.</div></div>
       </div>
       <div class="bill-tap" onclick="toggleBillDetail('bd-rent1')">
-        <div class="bill-tap-main">
-          <div class="dot-sm" style="background:var(--am)"></div>
-          <div class="bill-tap-info"><div class="bill-tap-name">Rent (BILT)</div><div class="bill-tap-sub">Due Jul 1 — 5 days</div></div>
-          <div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--am)">$1,285</div><div class="chevron">›</div></div>
-        </div>
-        <div class="bill-detail" id="bd-rent1">
-          <div class="bd-row"><span>Due</span><span>July 1</span></div>
-          <div class="bd-row"><span>Pay via</span><span>BILT — earn points on rent</span></div>
-          <div class="bd-row"><span>Annual cost</span><span>$15,420/yr</span></div>
-          <div class="bd-insight">💡 BILT lets you earn points on rent payments. Make sure you're using the BILT card to pay so points accrue.</div>
-        </div>
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--am)"></div><div class="bill-tap-info"><div class="bill-tap-name">Rent (BILT)</div><div class="bill-tap-sub">Due Jul 1 — 5 days</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--am)">$1,285</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-rent1"><div class="bd-row"><span>Due</span><span>July 1</span></div><div class="bd-row"><span>Pay via</span><span>BILT card for points</span></div><div class="bd-insight">💡 Use the BILT card so every rent payment earns points.</div></div>
       </div>
       <div class="bill-tap" onclick="toggleBillDetail('bd-phone1')">
-        <div class="bill-tap-main">
-          <div class="dot-sm" style="background:var(--mu)"></div>
-          <div class="bill-tap-info"><div class="bill-tap-name">Phone</div><div class="bill-tap-sub">Monthly</div></div>
-          <div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$67</div><div class="chevron">›</div></div>
-        </div>
-        <div class="bill-detail" id="bd-phone1">
-          <div class="bd-row"><span>Paid to</span><span>Latricia Henry · Jun 16 ✓</span></div>
-          <div class="bd-row"><span>Annual cost</span><span>$804/yr</span></div>
-          <div class="bd-insight">📱 Already paid this cycle on Jun 16 ($67 to Latricia Henry).</div>
-        </div>
-      </div>
-      <div class="bill-tap" onclick="toggleBillDetail('bd-wifi1')">
-        <div class="bill-tap-main">
-          <div class="dot-sm" style="background:var(--mu)"></div>
-          <div class="bill-tap-info"><div class="bill-tap-name">Wifi (Fios)</div><div class="bill-tap-sub">Monthly · due date TBD</div></div>
-          <div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$70</div><div class="chevron">›</div></div>
-        </div>
-        <div class="bill-detail" id="bd-wifi1">
-          <div class="bd-row"><span>Provider</span><span>Verizon Fios · $62.50/mo seen in transactions</span></div>
-          <div class="bd-row"><span>Annual cost</span><span>$840/yr · 36-month promo locked</span></div>
-          <div class="bd-insight">💡 Good rate locked in for 3 years. Don't cancel — this is below market.</div>
-        </div>
-      </div>
-      <div class="bill-tap" onclick="toggleBillDetail('bd-cc1')">
-        <div class="bill-tap-main">
-          <div class="dot-sm" style="background:var(--am)"></div>
-          <div class="bill-tap-info"><div class="bill-tap-name">CC minimums (3 cards)</div><div class="bill-tap-sub">Pay before statement dates</div></div>
-          <div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--am)">$75</div><div class="chevron">›</div></div>
-        </div>
-        <div class="bill-detail" id="bd-cc1">
-          <div class="bd-row"><span>Platinum ($1,009)</span><span style="color:var(--rd)">Closes 11th</span></div>
-          <div class="bd-row"><span>Credit One ($331)</span><span style="color:var(--rd)">Closes 14th · over limit</span></div>
-          <div class="bd-row"><span>Quicksilver ($490)</span><span style="color:var(--rd)">Closes 18th · balance grew!</span></div>
-          <div class="bd-insight">⚠️ Quicksilver jumped from $254 → $490 this week from Dave & Buster's and dining. Pay down before the 18th closes.</div>
-        </div>
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--mu)"></div><div class="bill-tap-info"><div class="bill-tap-name">Phone + Wifi + CC minimums</div><div class="bill-tap-sub">Monthly recurring</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$212</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-phone1"><div class="bd-row"><span>Phone</span><span>$67 · paid Jun 16 ✓</span></div><div class="bd-row"><span>Wifi (Fios)</span><span>$70 · paid Jun 15 ✓</span></div><div class="bd-row"><span>CC minimums</span><span>$75 · 3 cards</span></div><div class="bd-insight">✓ Phone and wifi already paid this cycle. CC minimums due before statement dates.</div></div>
       </div>
       <div style="display:flex;justify-content:space-between;padding:10px 0 0;border-top:.5px solid var(--b);margin-top:4px;font-size:14px;font-weight:500">
-        <span>Remaining until Jul 8</span><span style="color:var(--am);font-size:16px;font-weight:700">$166</span>
+        <span>Remaining until Jul 8</span><span style="color:var(--am);font-size:16px;font-weight:700">$166 + $150 bridge</span>
       </div>
-    </div>
-    <div style="background:var(--s2);border-radius:12px;padding:12px 14px;margin:0 16px 10px;display:flex;justify-content:space-between;align-items:center">
-      <div><div style="font-size:12px;color:var(--mu)">Bridge from Chili's savings</div><div style="font-size:15px;font-weight:600;color:var(--gn)">+$150 transfer</div></div>
-      <div style="text-align:right"><div style="font-size:12px;color:var(--mu)">Effective buffer</div><div style="font-size:15px;font-weight:600;color:var(--gn)">~$316</div></div>
     </div>
 
-    <!-- NEXT PAYCHECK -->
     <span class="sl">jul 8 — full allocation</span>
     <div class="card">
-      <div class="bill-tap" onclick="toggleBillDetail('bd-savings-repay')">
-        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--gn)"></div><div class="bill-tap-info"><div class="bill-tap-name">Repay savings bridge</div><div class="bill-tap-sub">Restore Chili's travel fund</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--gn)">$150</div><div class="chevron">›</div></div></div>
-        <div class="bill-detail" id="bd-savings-repay"><div class="bd-insight">✓ Pay this first on Jul 8. It keeps your Chili's savings intact for the travel fund.</div></div>
-      </div>
       <div class="bill-tap" onclick="toggleBillDetail('bd-irs')">
-        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--rd)"></div><div class="bill-tap-info"><div class="bill-tap-name">IRS payment</div><div class="bill-tap-sub">irs.gov — pay immediately</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--rd)">$300</div><div class="chevron">›</div></div></div>
-        <div class="bill-detail" id="bd-irs"><div class="bd-row"><span>Pay at</span><span>irs.gov/payments</span></div><div class="bd-row"><span>Takes</span><span>~10 minutes</span></div><div class="bd-insight">⚠️ This is for 2024 taxes. Pay Jul 8 morning before leaving for Williamsburg.</div></div>
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--rd)"></div><div class="bill-tap-info"><div class="bill-tap-name">IRS payment</div><div class="bill-tap-sub">irs.gov — pay first thing Jul 8</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--rd)">$300</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-irs"><div class="bd-row"><span>Pay at</span><span>irs.gov/payments</span></div><div class="bd-row"><span>Takes</span><span>~10 minutes</span></div><div class="bd-insight">⚠️ 2024 taxes. Pay Jul 8 morning before leaving for Williamsburg.</div></div>
       </div>
       <div class="bill-tap" onclick="toggleBillDetail('bd-car-pay')">
         <div class="bill-tap-main"><div class="dot-sm" style="background:var(--am)"></div><div class="bill-tap-info"><div class="bill-tap-name">Car payment</div><div class="bill-tap-sub">Due Jul 17 — pay before you leave</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--am)">$481</div><div class="chevron">›</div></div></div>
-        <div class="bill-detail" id="bd-car-pay"><div class="bd-row"><span>Due</span><span>July 17</span></div><div class="bd-row"><span>APR</span><span style="color:var(--rd)">14.21% — refinance Nov 2026</span></div><div class="bd-row"><span>Interest this month</span><span style="color:var(--rd)">~$237 of your $481 is interest</span></div><div class="bd-insight">💡 Pay before leaving for Williamsburg Jul 8. Don't let it drift — you'll be distracted traveling.</div></div>
+        <div class="bill-detail" id="bd-car-pay"><div class="bd-row"><span>Due</span><span>July 17</span></div><div class="bd-row"><span>Interest this payment</span><span style="color:var(--rd)">~$237 of $481 is interest</span></div><div class="bd-insight">💡 Pay Jul 8 morning before you drive to Williamsburg. Don't let it drift.</div></div>
       </div>
       <div class="bill-tap" onclick="toggleBillDetail('bd-nola')">
         <div class="bill-tap-main"><div class="dot-sm" style="background:var(--pk)"></div><div class="bill-tap-info"><div class="bill-tap-name">NOLA Airbnb — Indya's cousin</div><div class="bill-tap-sub">Due Jul 15 · pay Jul 8</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--pk)">$400</div><div class="chevron">›</div></div></div>
-        <div class="bill-detail" id="bd-nola"><div class="bd-row"><span>Due</span><span style="color:var(--rd)">Jul 15 — pay Jul 8 immediately</span></div><div class="bd-row"><span>For</span><span>New Orleans Aug 6–10 trip</span></div><div class="bd-insight">Pay this the morning of Jul 8 so it clears before the due date while you're traveling.</div></div>
+        <div class="bill-detail" id="bd-nola"><div class="bd-row"><span>Due</span><span style="color:var(--rd)">Jul 15</span></div><div class="bd-row"><span>For</span><span>New Orleans Aug 6–10</span></div><div class="bd-insight">Pay Jul 8 morning so it clears before the due date while you're traveling.</div></div>
       </div>
       <div class="bill-tap" onclick="toggleBillDetail('bd-wburg')">
         <div class="bill-tap-main"><div class="dot-sm" style="background:var(--bl)"></div><div class="bill-tap-info"><div class="bill-tap-name">Williamsburg Airbnb (Klarna 1/4)</div><div class="bill-tap-sub">First installment at booking</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--bl)">$113</div><div class="chevron">›</div></div></div>
-        <div class="bill-detail" id="bd-wburg"><div class="bd-row"><span>Total Airbnb</span><span>~$450 split 4 ways</span></div><div class="bd-row"><span>Payment 2</span><span>Jul 22 · $112.50</span></div><div class="bd-row"><span>Payment 3</span><span>Aug 5 · $112.50</span></div><div class="bd-row"><span>Payment 4</span><span>Aug 19 · $112.50</span></div><div class="bd-insight">💡 Klarna is what makes this paycheck work. Only $112.50 now vs $450 upfront.</div></div>
+        <div class="bill-detail" id="bd-wburg"><div class="bd-row"><span>Total Airbnb</span><span>~$450 split 4 ways</span></div><div class="bd-row"><span>Payment 2</span><span>Jul 22 · $112.50</span></div><div class="bd-row"><span>Payment 3</span><span>Aug 5 · $112.50</span></div><div class="bd-row"><span>Payment 4</span><span>Aug 19 · $112.50</span></div><div class="bd-insight">💡 Klarna is what makes this paycheck work — only $112.50 now vs $450 upfront.</div></div>
       </div>
       <div class="bill-tap" onclick="toggleBillDetail('bd-busch')">
-        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--bl)"></div><div class="bill-tap-info"><div class="bill-tap-name">Busch Gardens tickets × 2</div><div class="bill-tap-sub">Buy online — save ~$40</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--bl)">$178</div><div class="chevron">›</div></div></div>
-        <div class="bill-detail" id="bd-busch"><div class="bd-row"><span>Online price</span><span>~$89/person</span></div><div class="bd-row"><span>Gate price</span><span>~$109/person — overpaying</span></div><div class="bd-row"><span>Best day</span><span>Thu Jul 9 — shortest lines</span></div><div class="bd-insight">💡 Buy at buschgardens.com before you leave. $40 savings just for booking in advance.</div></div>
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--bl)"></div><div class="bill-tap-info"><div class="bill-tap-name">Busch Gardens tickets × 2</div><div class="bill-tap-sub">Buy online — save ~$40 vs gate</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600;color:var(--bl)">$178</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-busch"><div class="bd-row"><span>Online price</span><span>~$89/person</span></div><div class="bd-row"><span>Gate price</span><span>~$109/person</span></div><div class="bd-row"><span>Best day</span><span>Thu Jul 9 — shortest lines</span></div><div class="bd-insight">💡 Buy at buschgardens.com before you leave. $40 saved just by booking ahead.</div></div>
       </div>
-      <div class="bill-tap" onclick="toggleBillDetail('bd-trip-food')">
-        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--mu)"></div><div class="bill-tap-info"><div class="bill-tap-name">Trip food + gas + gift</div><div class="bill-tap-sub">Williamsburg + Richmond Jul 8–11</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$295</div><div class="chevron">›</div></div></div>
-        <div class="bill-detail" id="bd-trip-food"><div class="bd-row"><span>Food (3 days)</span><span>$200</span></div><div class="bd-row"><span>Gas (~2.5hrs each way)</span><span>$45</span></div><div class="bd-row"><span>Bree's housewarming gift</span><span>$50</span></div><div class="bd-insight">💡 Cook one meal at the Airbnb to save on food costs. Williamsburg has good grocery options near Colonial area.</div></div>
+      <div class="bill-tap" onclick="toggleBillDetail('bd-trip-misc')">
+        <div class="bill-tap-main"><div class="dot-sm" style="background:var(--mu)"></div><div class="bill-tap-info"><div class="bill-tap-name">Trip food + gas + Bree's gift</div><div class="bill-tap-sub">Williamsburg + Richmond Jul 8–11</div></div><div class="bill-tap-right"><div style="font-size:14px;font-weight:600">$295</div><div class="chevron">›</div></div></div>
+        <div class="bill-detail" id="bd-trip-misc"><div class="bd-row"><span>Food (3 days)</span><span>$200</span></div><div class="bd-row"><span>Gas (2.5hrs each way)</span><span>$45</span></div><div class="bd-row"><span>Bree's housewarming gift</span><span>$50</span></div><div class="bd-insight">💡 Cook one meal at the Airbnb. Williamsburg has grocery stores near the Colonial area.</div></div>
       </div>
       <div style="display:flex;justify-content:space-between;padding:10px 0 0;border-top:.5px solid var(--b);margin-top:4px;font-size:14px;font-weight:500">
-        <span>Buffer remaining Jul 8–22</span><span style="color:var(--gn);font-size:16px;font-weight:700">$305</span>
+        <span>Buffer remaining Jul 8–22</span><span style="color:var(--gn);font-size:16px;font-weight:700">~$305</span>
       </div>
     </div>
   </div>
-
-  <!-- BILLS -->
-  <div id="bpanel-bills" style="display:none">
+  <div id="bpanel-bills">
     <div class="mg">
       <div class="mc"><div class="ml">monthly fixed bills</div><div class="mv" style="color:var(--rd)">$2,639</div><div class="ms2">rent + car + insurance + loans</div></div>
       <div class="mc"><div class="ml">discretionary</div><div class="mv" style="color:var(--am)">$1,303</div><div class="ms2">breathing room</div></div>
@@ -719,113 +773,6 @@ select{width:100%;background:var(--s2);border:.5px solid var(--b);border-radius:
   </div>
 </div>
 
-<!-- NAV -->
-<!-- PAYCHECKS -->
-<div id="panel-paycheck" class="panel">
-  <div class="hdr">
-    <div class="eyebrow">budget</div>
-    <div class="h1">Paychecks</div>
-    <div class="hsub">Every dollar allocated</div>
-  </div>
-  <div id="chat-reply-paycheck"></div>
-
-  <div style="display:flex;gap:8px;padding:0 16px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none">
-    <button id="ptab-p1" style="font-size:13px;padding:7px 14px;border-radius:99px;border:.5px solid var(--ac);background:var(--ad);color:var(--al);cursor:pointer;white-space:nowrap;font-family:inherit" onclick="showPTab('p1')">Jun 24 check</button>
-    <button id="ptab-p2" style="font-size:13px;padding:7px 14px;border-radius:99px;border:.5px solid var(--b);background:transparent;color:var(--mu);cursor:pointer;white-space:nowrap;font-family:inherit" onclick="showPTab('p2')">Jul 8 check</button>
-    <button id="ptab-klarna" style="font-size:13px;padding:7px 14px;border-radius:99px;border:.5px solid var(--b);background:transparent;color:var(--mu);cursor:pointer;white-space:nowrap;font-family:inherit" onclick="showPTab('klarna')">Klarna 💳</button>
-  </div>
-
-  <!-- JUN 24 -->
-  <div id="ppanel-p1">
-    <div style="background:linear-gradient(135deg,#1A1535 0%,#111118 100%);border:.5px solid rgba(139,124,246,.25);border-radius:16px;padding:18px;margin:0 16px 12px;position:relative;overflow:hidden">
-      <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(139,124,246,.15) 0%,transparent 70%);pointer-events:none"></div>
-      <div style="font-size:12px;color:var(--al);opacity:.8;margin-bottom:4px;font-weight:500">Checking balance · Jun 24 paycheck</div>
-      <div style="font-size:36px;font-weight:700;letter-spacing:-.02em">$2,097.55</div>
-      <div style="font-size:13px;color:var(--mu);margin-top:6px">After paycheck + Chili's landed</div>
-    </div>
-    <div class="alert ar" style="margin:0 16px 10px"><strong>Car insurance OVERDUE.</strong> Bristol West was due Jun 22 — pay $434 immediately.</div>
-    <span class="sl">bills to pay now</span>
-    <div class="card">
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--rd);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Car insurance — Bristol West</div><div style="font-size:11px;color:var(--mu)">4 days overdue · pay TODAY</div></div><div style="font-size:14px;font-weight:600;color:var(--rd)">$434.00</div></div>
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--am);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Rent (BILT)</div><div style="font-size:11px;color:var(--mu)">Due July 1 — 5 days</div></div><div style="font-size:14px;font-weight:600;color:var(--am)">$1,285.00</div></div>
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--mu);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Phone</div></div><div style="font-size:14px;font-weight:600">$67.00</div></div>
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--mu);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Wifi (Fios)</div></div><div style="font-size:14px;font-weight:600">$70.00</div></div>
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0"><div style="width:8px;height:8px;border-radius:50%;background:var(--mu);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">CC minimums (3 cards)</div></div><div style="font-size:14px;font-weight:600">$75.00</div></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;border-top:.5px solid var(--b);margin-top:4px"><span style="font-size:14px;font-weight:500">Total bills</span><span style="font-size:16px;font-weight:700;color:var(--rd)">$1,931.00</span></div>
-    </div>
-    <div style="background:var(--s2);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin:0 16px 10px">
-      <div><div style="font-size:12px;color:var(--mu)">Left until Jul 8</div><div style="font-size:26px;font-weight:700;color:var(--am)">$166.55</div><div style="font-size:11px;color:var(--mu);margin-top:2px">12 days · tight</div></div>
-      <div style="text-align:right"><div style="font-size:12px;color:var(--mu)">Bridge from savings</div><div style="font-size:18px;font-weight:600;color:var(--gn)">+$150.00</div><div style="font-size:11px;color:var(--mu);margin-top:2px">Repay Jul 8</div></div>
-    </div>
-    <div class="alert aa" style="margin:0 16px 10px"><strong>Transfer $150 from savings today</strong> as a bridge. That gives you ~$316 to get to July 8. Chili's $268 in savings stays untouched — that's your travel fund seed.</div>
-  </div>
-
-  <!-- JUL 8 -->
-  <div id="ppanel-p2" style="display:none">
-    <div style="background:linear-gradient(135deg,#1A1535 0%,#111118 100%);border:.5px solid rgba(139,124,246,.25);border-radius:16px;padding:18px;margin:0 16px 12px;position:relative;overflow:hidden">
-      <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(139,124,246,.15) 0%,transparent 70%);pointer-events:none"></div>
-      <div style="font-size:12px;color:var(--al);opacity:.8;margin-bottom:4px;font-weight:500">Jul 8 paycheck — Capital One</div>
-      <div style="font-size:36px;font-weight:700;letter-spacing:-.02em">$2,471.42</div>
-      <div style="font-size:13px;color:var(--mu);margin-top:6px">Hits morning of Jul 8 — departure day for Williamsburg</div>
-    </div>
-    <div class="alert ag" style="margin:0 16px 10px"><strong>Klarna saves this paycheck.</strong> Only $112.50 due at Airbnb booking instead of $450 upfront — that's what makes everything work.</div>
-    <span class="sl">every dollar allocated</span>
-    <div class="card">
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--gn);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Repay savings bridge</div><div style="font-size:11px;color:var(--mu)">Restore the $150 borrowed</div></div><div style="font-size:14px;font-weight:600;color:var(--gn)">$150.00</div></div>
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--rd);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">IRS payment</div><div style="font-size:11px;color:var(--mu)">irs.gov — first thing Jul 8</div></div><div style="font-size:14px;font-weight:600;color:var(--rd)">$300.00</div></div>
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--am);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Car payment</div><div style="font-size:11px;color:var(--mu)">Due Jul 17 — pay BEFORE leaving</div></div><div style="font-size:14px;font-weight:600;color:var(--am)">$481.29</div></div>
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--pk);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">NOLA Airbnb — Indya's cousin</div><div style="font-size:11px;color:var(--mu)">Due Jul 15 · pay immediately Jul 8</div></div><div style="font-size:14px;font-weight:600;color:var(--pk)">$400.00</div></div>
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--bl);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Williamsburg Airbnb (Klarna 1 of 4)</div><div style="font-size:11px;color:var(--mu)">First installment at booking</div></div><div style="font-size:14px;font-weight:600;color:var(--bl)">$112.50</div></div>
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--bl);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Busch Gardens tickets × 2</div><div style="font-size:11px;color:var(--mu)">Buy online — save ~$40 vs gate</div></div><div style="font-size:14px;font-weight:600;color:var(--bl)">$178.00</div></div>
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--bl);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Trip food + dining (3 days)</div><div style="font-size:11px;color:var(--mu)">Williamsburg + Richmond</div></div><div style="font-size:14px;font-weight:600;color:var(--bl)">$200.00</div></div>
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="width:8px;height:8px;border-radius:50%;background:var(--mu);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Gas · Bree's gift · CC minimums · daily spending</div></div><div style="font-size:14px;font-weight:600">$345.00</div></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;border-top:.5px solid var(--b);margin-top:4px"><span style="font-size:14px;font-weight:500">Buffer remaining</span><span style="font-size:16px;font-weight:700;color:var(--gn)">$304.63</span></div>
-    </div>
-    <div class="alert aa" style="margin:0 16px 10px"><strong>Jul 8 morning checklist — do these BEFORE getting in the car:</strong> Pay IRS · Pay car payment · Pay NOLA Airbnb $400 · Book Williamsburg Airbnb on Klarna · Buy Busch Gardens tickets online. Then drive.</div>
-    <span class="sl">key dates jul 8–22</span>
-    <div class="card">
-      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 8</div><div><div style="font-size:13px;font-weight:500">Execute payments + drive to Williamsburg</div></div></div>
-      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 9</div><div><div style="font-size:13px;font-weight:500">🎢 Busch Gardens all day</div></div></div>
-      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 10</div><div><div style="font-size:13px;font-weight:500">🌿 Slow reset day — Colonial Williamsburg</div></div></div>
-      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 11</div><div><div style="font-size:13px;font-weight:500">🏠 Richmond — Bree's housewarming</div></div></div>
-      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 13</div><div><div style="font-size:13px;font-weight:500">🎵 Usher & Chris Brown — FedEx Field 7pm</div></div></div>
-      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--gn);font-weight:600;min-width:50px;padding-top:1px">Jul 15</div><div><div style="font-size:13px;font-weight:500">NOLA Airbnb due ✓ (already paid Jul 8)</div></div></div>
-      <div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--b)"><div style="font-size:11px;color:var(--gn);font-weight:600;min-width:50px;padding-top:1px">Jul 17</div><div><div style="font-size:13px;font-weight:500">Car payment due ✓ (already paid Jul 8)</div></div></div>
-      <div style="display:flex;gap:12px;padding:9px 0"><div style="font-size:11px;color:var(--al);font-weight:600;min-width:50px;padding-top:1px">Jul 22</div><div><div style="font-size:13px;font-weight:500">💰 Next paycheck + Klarna payment 2</div></div></div>
-    </div>
-  </div>
-
-  <!-- KLARNA -->
-  <div id="ppanel-klarna" style="display:none">
-    <div style="background:linear-gradient(135deg,#1A2035 0%,#111118 100%);border:.5px solid rgba(96,165,250,.2);border-radius:16px;padding:18px;margin:0 16px 12px">
-      <div style="font-size:12px;color:var(--bl);opacity:.8;margin-bottom:4px;font-weight:500">Williamsburg Airbnb · split 4 ways</div>
-      <div style="font-size:36px;font-weight:700;letter-spacing:-.02em">$450.00</div>
-      <div style="font-size:13px;color:var(--mu);margin-top:6px">$112.50 × 4 payments over 6 weeks</div>
-    </div>
-    <span class="sl">payment schedule</span>
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:.5px solid var(--b)">
-        <div><div style="font-size:13px;font-weight:500">Payment 1 — Jul 8</div><div style="font-size:11px;color:var(--mu);margin-top:1px">At booking · from Jul 8 paycheck</div></div>
-        <div style="text-align:right"><div style="font-size:14px;font-weight:600;color:var(--gn)">$112.50</div><div style="font-size:10px;color:var(--gn);margin-top:2px">✓ budgeted</div></div>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:.5px solid var(--b)">
-        <div><div style="font-size:13px;font-weight:500">Payment 2 — Jul 22</div><div style="font-size:11px;color:var(--mu);margin-top:1px">From Jul 22 paycheck</div></div>
-        <div style="font-size:14px;font-weight:600;color:var(--mu)">$112.50</div>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:.5px solid var(--b)">
-        <div><div style="font-size:13px;font-weight:500">Payment 3 — Aug 5</div><div style="font-size:11px;color:var(--mu);margin-top:1px">From Aug 5 paycheck</div></div>
-        <div style="font-size:14px;font-weight:600;color:var(--mu)">$112.50</div>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">
-        <div><div style="font-size:13px;font-weight:500">Payment 4 — Aug 19</div><div style="font-size:11px;color:var(--mu);margin-top:1px">From Aug 19 paycheck</div></div>
-        <div style="font-size:14px;font-weight:600;color:var(--mu)">$112.50</div>
-      </div>
-      <div style="height:6px;background:var(--s2);border-radius:99px;overflow:hidden;margin:10px 0 6px"><div style="height:100%;width:25%;border-radius:99px;background:var(--gn)"></div></div>
-      <div style="font-size:11px;color:var(--mu)">$112.50 due now · $337.50 remaining over 6 weeks</div>
-    </div>
-    <div class="alert ab" style="margin:0 16px 10px">This tab is for your eyes only — not on the shared calendar. Klarna payments will auto-charge whatever card you use at booking. Set a reminder for each date so you're not caught off guard.</div>
-  </div>
-</div>
 
 <nav>
   <div class="ni active" onclick="sw('home',this)"><div class="ni-i">🏠</div><span class="ni-l">Home</span></div>
@@ -834,7 +781,6 @@ select{width:100%;background:var(--s2);border:.5px solid var(--b);border-radius:
   <div class="ni" onclick="sw('debts',this)"><div class="ni-i">📉</div><span class="ni-l">Debts</span></div>
   <div class="ni" onclick="sw('chilis',this)"><div class="ni-i">🌶️</div><span class="ni-l">Chili's</span></div>
   <div class="ni" onclick="sw('journey',this)"><div class="ni-i">🗺️</div><span class="ni-l">Journey</span></div>
-  <div class="ni" onclick="sw('paycheck',this)"><div class="ni-i">💵</div><span class="ni-l">Paychecks</span></div>
 </nav>
 
 <!-- CHAT BAR -->
@@ -921,19 +867,19 @@ let th={last:new Date('2026-05-01').toISOString()};
 let todos=JSON.parse(JSON.stringify(TODOS));
 let events=JSON.parse(JSON.stringify(DEFAULT_EVENTS));
 
-async function load(){
-  try{const r=await window.storage.get(SK);if(r?.value)st={...st,...JSON.parse(r.value)}}catch(e){}
-  try{const r=await window.storage.get(TK);if(r?.value)th=JSON.parse(r.value)}catch(e){}
-  try{const r=await window.storage.get(DK);if(r?.value)todos=JSON.parse(r.value)}catch(e){}
-  try{const r=await window.storage.get(EK);if(r?.value)events=JSON.parse(r.value)}catch(e){}
+function load(){
+  try{const r=localStorage.getItem(SK);if(r)st={...st,...JSON.parse(r)}}catch(e){}
+  try{const r=localStorage.getItem(TK);if(r)th=JSON.parse(r)}catch(e){}
+  try{const r=localStorage.getItem(DK);if(r)todos=JSON.parse(r)}catch(e){}
+  try{const r=localStorage.getItem(EK);if(r)events=JSON.parse(r)}catch(e){}
   render();
 }
-async function save(){
+function save(){
   try{
-    await window.storage.set(SK,JSON.stringify(st));
-    await window.storage.set(TK,JSON.stringify(th));
-    await window.storage.set(DK,JSON.stringify(todos));
-    await window.storage.set(EK,JSON.stringify(events));
+    localStorage.setItem(SK,JSON.stringify(st));
+    localStorage.setItem(TK,JSON.stringify(th));
+    localStorage.setItem(DK,JSON.stringify(todos));
+    localStorage.setItem(EK,JSON.stringify(events));
   }catch(e){}
 }
 const fmt=n=>'$'+Math.round(n).toLocaleString();
@@ -942,7 +888,7 @@ const daysUntil=d=>Math.max(0,Math.round((new Date(d)-new Date())/86400000));
 const fmtDate=d=>new Date(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 
 function showBTab(id,el){
-  ['pay','bills','spend'].forEach(t=>{
+  ['bills','spend','pay'].forEach(t=>{
     document.getElementById('bpanel-'+t).style.display=t===id?'block':'none';
   });
   document.querySelectorAll('.btab').forEach(b=>b.classList.remove('active'));
@@ -964,10 +910,274 @@ function toggleCat(id){
   document.querySelectorAll('.cat-detail').forEach(d=>d.classList.remove('open'));
   if(!isOpen)el.classList.add('open');
 }
+// TRIP METADATA — lean, just what the discovery tool needs
+const TRIP_META = {
+  'e15': { title:'Williamsburg Trip', emoji:'🏰', city:'Williamsburg, VA', dates:'Jul 8–11', nights:3, budget:1090, weather:'88°F · Humid', tip:'Busch Gardens on Thu Jul 9 — shortest weekday lines' },
+  'e10': { title:"New Orleans — Brianna's Bday", emoji:'🎉', city:'New Orleans, LA', dates:'Aug 6–10', nights:4, budget:700, weather:'92°F · Hot & humid', tip:'Frenchmen Street > Bourbon Street for real live jazz' },
+  'e11': { title:'Cruise', emoji:'🚢', city:'Caribbean', dates:'Aug 14–23', nights:9, budget:625, weather:'Low 80s on deck', tip:'Book excursions directly at port — 30–50% cheaper than ship' },
+  'e13': { title:'AfroTech 2026 · Houston', emoji:'🚀', city:'Houston, TX', dates:'Nov 2–6', nights:4, budget:300, weather:'74°F · Cool & clear', tip:'Download the AfroTech app before you arrive — schedule fills fast' },
+  'e14': { title:'New Orleans NYE', emoji:'🎆', city:'New Orleans, LA', dates:'Dec 30–Jan 3', nights:4, budget:1100, weather:'62°F · Cool & dry', tip:'Book NYE hotel NOW — Sugar Bowl weekend sells out months ahead' },
+};
+
+let currentTrip = null;
+let currentFilter = 'all';
+
+function openTripDetail(eventId) {
+  const meta = TRIP_META[eventId];
+  const ev = events.find(e => e.id === eventId);
+  if(!meta || !ev) return;
+  currentTrip = { ...meta, eventId };
+  currentFilter = 'all';
+
+  document.getElementById('events-list-view').style.display = 'none';
+  document.getElementById('trip-detail-view').style.display = 'block';
+  document.getElementById('td-eyebrow').textContent = meta.city;
+  document.getElementById('td-title').textContent = meta.title;
+  document.getElementById('td-emoji').textContent = meta.emoji;
+  document.getElementById('td-date-label').textContent = meta.dates;
+  document.getElementById('td-countdown').textContent = daysUntil(ev.d);
+  document.getElementById('td-weather').textContent = meta.weather;
+  document.getElementById('td-budget').textContent = '$'+meta.budget.toLocaleString()+' budgeted';
+  document.getElementById('td-nights').textContent = meta.nights+' nights';
+  document.getElementById('td-budget-label').textContent = '✓ Going';
+
+  // Reset filters
+  document.querySelectorAll('.td-filter').forEach(b => b.classList.remove('active'));
+  document.querySelector('.td-filter').classList.add('active');
+  document.getElementById('td-chat-input').value = '';
+  document.getElementById('td-results').innerHTML = `<div style="font-size:13px;color:var(--mu);text-align:center;padding:20px 0">Tap a filter or ask what you're looking for</div>`;
+}
+
+function setFilter(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.td-filter').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const queries = {
+    all: `things to do events ${currentTrip.city} ${currentTrip.dates} 2026`,
+    concerts: `concerts live music ${currentTrip.city} ${currentTrip.dates} 2026`,
+    sports: `sports games ${currentTrip.city} ${currentTrip.dates} 2026`,
+    shows: `comedy theater shows ${currentTrip.city} ${currentTrip.dates} 2026`,
+    races: `running races 5K marathon events ${currentTrip.city} ${currentTrip.dates} 2026`,
+    food: `best restaurants ${currentTrip.city} 2026 must try`,
+  };
+  document.getElementById('td-chat-input').value = queries[filter] || '';
+  searchTrip();
+}
+
+async function searchTrip() {
+  const query = document.getElementById('td-chat-input').value.trim();
+  if(!query || !currentTrip) return;
+  const resultsEl = document.getElementById('td-results');
+  resultsEl.innerHTML = `<div style="font-size:13px;color:var(--mu);text-align:center;padding:20px 0">Finding things in ${currentTrip.city}...</div>`;
+
+  const prompt = `You are helping Brandon plan his trip to ${currentTrip.city} from ${currentTrip.dates} 2026.
+Trip budget: $${currentTrip.budget} total (this covers everything — meals, activities, etc.).
+He's searching for: "${query}"
+
+Return ONLY a JSON array of 4-6 results, no markdown, no preamble:
+[
+  {
+    "name": "Event or place name",
+    "type": "Concert|Sports|Show|Race|Restaurant|Activity",
+    "emoji": "relevant emoji",
+    "date": "specific date if applicable or 'During your trip'",
+    "price": "$XX per person or 'Free' or 'Varies'",
+    "why": "one sentence why Brandon specifically would love this — be specific",
+    "budget_note": "Can fit budget|Tight but doable|Over budget",
+    "url_hint": "ticketmaster.com or stubhub.com or venue name to search"
+  }
+]
+
+Be specific and real. Only include things actually likely happening during those dates. If it's a restaurant, include price range. If it's a concert, include the artist. Make it feel like a friend who knows the city.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 800,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '[]';
+    const clean = text.replace(/```json|```/g, '').trim();
+    const results = JSON.parse(clean);
+    renderTripResults(results);
+  } catch(e) {
+    resultsEl.innerHTML = `<div style="font-size:13px;color:var(--rd);text-align:center;padding:20px 0">Couldn't load results — try again</div>`;
+  }
+}
+
+function renderTripResults(results) {
+  const el = document.getElementById('td-results');
+  if(!results.length){ el.innerHTML = `<div style="font-size:13px;color:var(--mu);text-align:center;padding:20px 0">No results found — try a different search</div>`; return; }
+  el.innerHTML = results.map(r => {
+    const budgetColor = r.budget_note === 'Can fit budget' ? 'var(--gn)' : r.budget_note === 'Over budget' ? 'var(--rd)' : 'var(--am)';
+    return `<div style="background:var(--s1);border:.5px solid var(--b);border-radius:14px;padding:14px;margin-bottom:10px">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px">
+        <div style="font-size:24px;flex-shrink:0">${r.emoji}</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:600;color:var(--t)">${r.name}</div>
+          <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
+            <span style="font-size:10px;background:var(--ad);color:var(--al);padding:2px 7px;border-radius:99px">${r.type}</span>
+            <span style="font-size:10px;background:var(--s2);color:var(--mu);padding:2px 7px;border-radius:99px">${r.date}</span>
+            <span style="font-size:10px;background:var(--s2);color:var(--t);padding:2px 7px;border-radius:99px;font-weight:600">${r.price}</span>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--mu);line-height:1.5;margin-bottom:8px">${r.why}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11px;font-weight:600;color:${budgetColor}">${r.budget_note}</span>
+        <span style="font-size:11px;color:var(--hi)">Search: ${r.url_hint}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function closeTripDetail() {
+  document.getElementById('trip-detail-view').style.display = 'none';
+  document.getElementById('events-list-view').style.display = 'block';
+}
+
+      { day: 'Wed Jul 8', icon: '🚗', title: 'Arrive + settle in', detail: 'Drive ~2.5hrs from Alexandria. Check into Airbnb. Walk Merchants Square in the evening — Colonial Williamsburg\'s charming outdoor shopping district. Grab dinner at DoG Street Pub on Duke of Gloucester Street.' },
+      { day: 'Thu Jul 9', icon: '🎢', title: 'Busch Gardens all day', detail: 'Best day for shorter crowds (weekday). Top rides: Griffon (dive coaster), Invadr (wooden coaster), Alpengeist (inverted). Buy tickets online — saves ~$40 vs gate. Bier Fest is happening — live music + seasonal brews included with admission.' },
+      { day: 'Fri Jul 10', icon: '🌿', title: 'Slow reset day', detail: 'This is THE day. No agenda. Walk Colonial Williamsburg\'s historic area (Governor\'s Palace, Capitol Building, old streets). Lunch at King\'s Arms Tavern — candlelit, colonial-era menu, unforgettable. Afternoon wine tasting at Williamsburg Winery (~15min drive) — Gabriel Archer Tavern overlooks the vineyard. Perfect for you two.' },
+      { day: 'Sat Jul 11', icon: '🏠', title: 'Richmond → Bree\'s housewarming', detail: 'Check out + 50min drive to Richmond. Bree\'s housewarming 2pm. Head home to Alexandria after.' },
+    ],
+    eat: [
+      { name: 'Fat Canary', type: 'Fine dining · date night', desc: 'AAA Four Diamond. Seasonal menu, incredible wine list. Best upscale dinner in Williamsburg. Book ahead.' },
+      { name: 'DoG Street Pub', type: 'Gastropub · first night', desc: 'Duke of Gloucester St. Preserved 80-year-old bank building. Great for night 1 — relaxed, good vibes, marble floors.' },
+      { name: 'King\'s Arms Tavern', type: 'Colonial historic · lunch', desc: 'Established 1772. Candlelit, costumed servers, colonial menu. Order the prime rib. A whole experience.' },
+      { name: 'Gabriel Archer Tavern', type: 'Winery · date afternoon', desc: 'At Williamsburg Winery. Vineyard views, farm-to-table, Virginia wine. Perfect slow Friday afternoon with Indya.' },
+      { name: 'Blue Talon Bistro', type: 'French bistro · Merchants Square', desc: 'Modern French in the heart of Colonial Williamsburg. Great for a nice evening walk + dinner combo.' },
+    ],
+    tips: [
+      '2026 is America\'s 250th anniversary — Colonial Williamsburg has extra special programming all summer',
+      'Busch Gardens\' Bier Fest runs through Aug 9 — live music + seasonal beers included with admission',
+      'Crim Dell Bridge on William & Mary campus is known as the most romantic spot in Williamsburg — worth a walk',
+      'Waller Mill Park has kayak rentals if you want to get outdoors on the slow day',
+      'Williamsburg Premium Outlets are right there if Indya wants to shop on the way out',
+    ]
+  },
+  'e10': {
+    title: 'New Orleans — Brianna\'s Birthday',
+    emoji: '🎉',
+    dates: 'Aug 6–10, 2026',
+    location: 'New Orleans, LA',
+    weather: '☀️ High 92°F · Very humid · Hot · afternoon rain showers · stay hydrated',
+    vibe: 'Group energy, incredible food, live music everywhere — NOLA in August is full send.',
+    itinerary: [
+      { day: 'Thu Aug 6', icon: '✈️', title: 'Fly in · DCA → MSY', detail: 'Flights booked. Land, check in, hit the French Quarter. Bourbon Street at night for the birthday vibe.' },
+      { day: 'Fri Aug 7', icon: '🎷', title: 'Frenchmen Street + food', detail: 'Frenchmen Street is where locals go for live jazz — better than Bourbon. Café Du Monde for beignets in the morning. Commander\'s Palace for a serious lunch if the group is down.' },
+      { day: 'Sat Aug 8', icon: '🦞', title: 'Birthday celebration day', detail: 'Crawfish boil, second line, swamp tour — coordinate with Brianna\'s plans. Preserve Hall Jazz Band at night is unforgettable.' },
+      { day: 'Sun Aug 9', icon: '🌊', title: 'Explore + wind down', detail: 'Garden District walk. Magazine Street shopping. Drago\'s for charbroiled oysters before the evening wraps.' },
+      { day: 'Mon Aug 10', icon: '✈️', title: 'Fly home · MSY → DCA', detail: 'Morning flight. Back in Alexandria by afternoon.' },
+    ],
+    eat: [
+      { name: 'Café Du Monde', type: 'Iconic · must do', desc: 'Beignets + café au lait. Open 24/7. Go in the morning before the crowds.' },
+      { name: 'Commander\'s Palace', type: 'Fine dining · legendary', desc: 'Garden District institution. Saturday jazz brunch is iconic. Book ahead.' },
+      { name: 'Drago\'s Seafood', type: 'Charbroiled oysters · famous', desc: 'The original charbroiled oyster. A New Orleans must. Get 2 dozen.' },
+      { name: 'Dooky Chase\'s', type: 'Soul food · historic', desc: 'Leah Chase\'s legendary restaurant. Soul food royalty. Lunch only.' },
+      { name: 'Preservation Hall', type: 'Jazz + experience', desc: 'Not food — but the live jazz show here ($20) is the best $20 you\'ll spend in NOLA.' },
+    ],
+    tips: [
+      'August in NOLA is HOT — stay hydrated, go out early morning and late night when it cools slightly',
+      'Frenchmen Street > Bourbon Street for real NOLA music experience',
+      'Lyft/Uber everywhere — parking is a nightmare',
+      'Try a Sazerac — it\'s the official cocktail of New Orleans',
+      'The streetcar on St. Charles Ave is $1.25 and goes through the Garden District',
+    ]
+  },
+  'e11': {
+    title: 'Cruise',
+    emoji: '🚢',
+    dates: 'Aug 14–23, 2026',
+    location: 'Caribbean',
+    weather: '🌊 Low 80s on deck · hot at ports · pack light layers for AC on ship',
+    vibe: 'Paid and handled — just show up and enjoy. This one\'s all about you two.',
+    itinerary: [
+      { day: 'Fri Aug 14', icon: '✈️', title: 'Fly DCA → Orlando · board ship', detail: 'Flight booked. Head to port, check in, explore the ship. First night dinner is always a welcome event.' },
+      { day: 'Days 2–8', icon: '🏝️', title: 'Port days + sea days', detail: 'Mix of port excursions and sea days. Budget ~$625 for excursions. Snorkeling, beach days, and local food at ports are the move.' },
+      { day: 'Sun Aug 23', icon: '✈️', title: 'Return to Orlando · fly home', detail: 'Disembark, fly DCA. Back in Alexandria.' },
+    ],
+    eat: [
+      { name: 'Main Dining Room', type: 'Included · formal nights', desc: 'Formal nights (usually 2) are worth dressing up for. Free with cruise. Skip the specialty restaurants unless it\'s a special occasion.' },
+      { name: 'Port street food', type: 'Best value at every stop', desc: 'Eat local at every port — best food, best prices, best experience. Skip the ship excursion food packages.' },
+      { name: 'Lido Deck', type: 'Casual · daily', desc: 'Free buffet on the Lido deck for lunch is actually solid. Great for sea days between activities.' },
+    ],
+    tips: [
+      'Bring a refillable water bottle — staying hydrated at sea is key',
+      'Book excursions directly with local operators at port — 30-50% cheaper than ship excursions',
+      'The first and last sea days are for relaxing — don\'t overplan them',
+      'Formal nights: pack one nice outfit each, it\'s worth it for the photos',
+      'Casino tip: set a $50 limit and have fun — don\'t go in trying to win',
+    ]
+  },
+  'e13': {
+    title: 'AfroTech 2026 · Houston',
+    emoji: '🚀',
+    dates: 'Nov 2–6, 2026',
+    location: 'Houston, TX · George R. Brown Convention Center',
+    weather: '🌤 High 74°F · Cool November weather · light jacket',
+    vibe: 'Career, networking, culture — Capital One is sending you. Show up with a plan.',
+    itinerary: [
+      { day: 'Mon Nov 2', icon: '✈️', title: 'Fly to Houston · arrival day', detail: 'Check in, get your badge, review the speaker schedule. Evening networking events usually start Day 1.' },
+      { day: 'Tue–Thu Nov 3–5', icon: '🎤', title: 'Full conference days', detail: '40,000+ attendees, 300+ speakers. Prioritize: morning keynotes, afternoon sessions in your track (PM/tech), evening networking events. Capital One usually has a branded lounge — find it.' },
+      { day: 'Fri Nov 6', icon: '✈️', title: 'Last sessions + fly home', detail: 'Morning sessions, then head to airport. Back in DC by evening.' },
+    ],
+    eat: [
+      { name: 'Pappadeaux Seafood', type: 'Houston institution', desc: 'Cajun seafood done right. Houston classic. Great for a group dinner with colleagues.' },
+      { name: 'Ninfa\'s on Navigation', type: 'Original Tex-Mex', desc: 'Birthplace of the fajita. Get the original fajitas. A Houston must.' },
+      { name: 'Truth BBQ', type: 'Best BBQ in Houston', desc: 'Ranked among top 5 BBQ spots in Texas. Get there early — sells out.' },
+      { name: 'Conference food halls', type: 'Quick between sessions', desc: 'George R. Brown has decent food options. Grab and go between sessions to maximize time.' },
+    ],
+    tips: [
+      'Download the AfroTech app before you arrive — schedule fills up fast',
+      'Bring plenty of business cards or have your LinkedIn QR code ready',
+      'Capital One usually has premium event tickets — ask your manager before the conference',
+      'Uber/Lyft from downtown hotel to convention center — parking is rough',
+      'Evening parties are where the real networking happens — stay for them',
+      'Book hotel NOW if you haven\'t — conference hotels sell out months ahead',
+    ]
+  },
+  'e14': {
+    title: 'New Orleans NYE',
+    emoji: '🎆',
+    dates: 'Dec 30, 2026 – Jan 3, 2027',
+    location: 'New Orleans, LA',
+    weather: '🌬 High 62°F · Cool and dry · light jacket at night · perfect NOLA weather',
+    vibe: 'NYE in NOLA + your grandmother\'s Coronation Ball. This trip has layers.',
+    itinerary: [
+      { day: 'Wed Dec 30', icon: '✈️', title: 'Fly in · settle in', detail: 'Travel day. Check in, walk around, get into the NYE energy building in the city.' },
+      { day: 'Thu Dec 31', icon: '🎆', title: 'New Year\'s Eve', detail: 'Frenchmen Street starts early. French Quarter countdown at midnight. The city goes OFF — one of the top NYE destinations in the world.' },
+      { day: 'Fri Jan 1', icon: '🥂', title: 'New Year\'s Day', detail: 'Recovery day. Slow brunch, walk the Garden District. New Orleans is magical on Jan 1 — quiet and beautiful.' },
+      { day: 'Sat Jan 2', icon: '👑', title: 'Krewe of Athena Coronation Ball', detail: 'Your grandmother\'s event. Ernest N. Morial Convention Center. Formal attire — tuxedo + formal gown. Royal courts, debutante program, live performances. Confirm seats with grandma ($400/person if you\'re covering).' },
+      { day: 'Sun Jan 3', icon: '✈️', title: 'Fly home · back for work Mon', detail: 'Morning flight. Back in Alexandria Sunday. Work Monday Jan 5.' },
+    ],
+    eat: [
+      { name: 'Café Du Monde', type: 'New Year\'s morning tradition', desc: 'Beignets + café au lait to start Jan 1. Perfect.' },
+      { name: 'Commanders Palace', type: 'Legendary · New Year\'s brunch', desc: 'Saturday jazz brunch Jan 1 if you can get a reservation. One of the best meals in America.' },
+      { name: 'Acme Oyster House', type: 'Classic NOLA', desc: 'French Quarter staple. Charbroiled oysters + cold beer. Great NYE Eve pre-dinner stop.' },
+      { name: 'Ball dinner', type: 'Krewe of Athena Jan 2', desc: 'Dinner is included at the Coronation Ball. Formal seated dinner, live music, full Mardi Gras society experience.' },
+    ],
+    tips: [
+      'Book NYE hotel NOW — Sugar Bowl weekend + New Year\'s = sold out months ahead',
+      'Confirm grandma\'s ball seats ASAP — $400/person if you\'re covering = $800 for you and Indya',
+      'Formal attire for Jan 2: tuxedo for you, formal gown for Indya — plan and budget ahead',
+      'Uber surge pricing is brutal on NYE — pre-book or walk when possible',
+      'December NOLA is one of the best times to visit — cool weather, smaller crowds than summer',
+      'The Krewe of Athena ball is a real Mardi Gras society event — this is a meaningful experience for your grandmother',
+    ]
+  }
+};
+
 function showPTab(id){
   ['p1','p2','klarna'].forEach(t=>{
-    document.getElementById('ppanel-'+t).style.display=t===id?'block':'none';
-    const btn=document.getElementById('ptab-'+t);
+    const el=document.getElementById('bpanel-pay-'+t);
+    if(el)el.style.display=t===id?'block':'none';
+    const btn=document.getElementById('btab-pay-'+t);
     if(btn){
       btn.style.background=t===id?'var(--ad)':'transparent';
       btn.style.borderColor=t===id?'var(--ac)':'var(--b)';
@@ -1213,20 +1423,29 @@ function render(){
   const sortedEvts=[...events].sort((a,b)=>new Date(a.d)-new Date(b.d));
   document.getElementById('elist').innerHTML=sortedEvts.map(e=>{
     const d=daysUntil(e.d),past=new Date(e.d)<now;
-    const statusBadge=e.status==='skip'?'<span class="badge br" style="margin-left:6px">skipping</span>':e.status==='split'?'<span class="badge bp" style="margin-left:6px">splitting day</span>':e.status==='going'&&!past?'<span class="badge bg" style="margin-left:6px">going</span>':'';
-    return`<div class="ec" style="${past?'opacity:.5;':''}${e.status==='skip'?'opacity:.35;':''}border-color:${e.c}30">
+    const meta=TRIP_META[e.id];
+    const statusBadge=e.status==='skip'?'<span class="badge br" style="margin-left:6px">skipping</span>':e.status==='split'?'<span class="badge bp" style="margin-left:6px">splitting day</span>':e.status==='going'&&!past?'<span class="badge bg" style="margin-left:6px">going ✓</span>':'';
+    const tapAttr=meta&&!past?`onclick="openTripDetail('${e.id}')" style="${past?'opacity:.5;':''}${e.status==='skip'?'opacity:.35;':''}border-color:${e.c}30;cursor:pointer;"`:`style="${past?'opacity:.5;':''}${e.status==='skip'?'opacity:.35;':''}border-color:${e.c}30"`;
+    const extraInfo=meta&&!past?`
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+        <span style="font-size:10px;background:var(--s2);color:var(--mu);padding:2px 8px;border-radius:99px">🌡 ${meta.weather}</span>
+        <span style="font-size:10px;background:var(--gd);color:var(--gn);padding:2px 8px;border-radius:99px">$${meta.budget} budgeted</span>
+      </div>
+      <div style="font-size:11px;color:var(--am);margin-top:5px">💡 ${meta.tip}</div>
+      <div style="font-size:11px;color:var(--al);margin-top:3px">✨ Tap to discover concerts, shows, sports →</div>`:'';
+    return`<div class="ec" ${tapAttr}>
       <div class="eh">
         <div class="ei" style="background:${e.c}18">${e.e}</div>
         <div style="flex:1">
           <div style="font-size:15px;font-weight:600;display:flex;align-items:center;flex-wrap:wrap">${e.n}${statusBadge}</div>
           <div style="font-size:12px;color:var(--mu);margin-top:2px">${fmtDate(e.d)}</div>
+          ${extraInfo}
         </div>
-        <div style="text-align:right;flex-shrink:0">
+        <div style="text-align:right;flex-shrink:0;margin-left:10px">
           <div style="font-size:24px;font-weight:700;color:${past||e.status==='skip'?'var(--mu)':e.c}">${past?'✓':e.status==='skip'?'—':d===0?'🔥':d}</div>
           <div style="font-size:10px;color:var(--mu)">${past?'done':e.status==='skip'?'skipped':d===0?'today!':'days away'}</div>
         </div>
       </div>
-      <div class="eb">${e.tx}</div>
     </div>`;
   }).join('');
 
@@ -1260,7 +1479,239 @@ function render(){
   const rt=(id,cat)=>{const items=todos.filter(x=>x.c===cat);document.getElementById(id).innerHTML=items.map(x=>`<div class="ti"><div class="ck ${x.done?'done':''}" onclick="toggle('${x.id}')"></div><div style="flex:1"><div class="tt ${x.done?'done':''}">${x.t}</div>${x.s?`<div class="tsub">${x.s}</div>`:''}<span class="badge ${x.bc}">${x.b}</span></div></div>`).join('')||'<div style="font-size:13px;color:var(--hi);padding:8px 0">Nothing here</div>';};
   rt('turgent','urgent');rt('tweek','week');rt('tupcoming','upcoming');
 }
+// ── HOROSCOPE ──────────────────────────────────────────
+async function loadHoroscope(){
+  const today = new Date().toDateString();
+  const cached = localStorage.getItem('horoscope_cache');
+  if(cached){
+    const c = JSON.parse(cached);
+    if(c.date === today){ renderHoroscope(c); return; }
+  }
+  try{
+    // Use Claude API to generate a real, personalized Gemini horoscope
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:300,
+        messages:[{role:'user',content:`Generate a daily horoscope for Gemini for today ${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}. 
+        
+        The person is Brandon, a Black professional in his late 20s living in Alexandria VA. He works at Capital One, is working toward proposing to his girlfriend Indya in Paris in spring 2027, is managing his finances aggressively, and plans to go to UVA Law School in 2029. He loves music and is ambitious.
+        
+        Return ONLY a JSON object like this, nothing else:
+        {
+          "reading": "2-3 sentence horoscope that feels real and specific to his life energy today. Reference finances, love, ambition, or music as appropriate. Make it feel personal not generic.",
+          "love": "one word or short phrase rating (e.g. 'Magnetic', 'Deep')",
+          "career": "one word or short phrase rating (e.g. 'Rising', 'Bold')", 
+          "energy": "one word or short phrase rating (e.g. 'High', 'Focused')",
+          "lucky_number": a number between 1-99
+        }`}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '{}';
+    const clean = text.replace(/```json|```/g,'').trim();
+    const horoscope = JSON.parse(clean);
+    horoscope.date = today;
+    localStorage.setItem('horoscope_cache', JSON.stringify(horoscope));
+    renderHoroscope(horoscope);
+  }catch(e){
+    document.getElementById('horoscope-text').textContent = 'The stars are aligning... check back in a moment.';
+  }
+}
+
+function renderHoroscope(h){
+  document.getElementById('horoscope-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  document.getElementById('horoscope-text').textContent = h.reading || '';
+  document.getElementById('horoscope-stats').innerHTML = `
+    <div style="background:var(--s2);border-radius:8px;padding:5px 8px;text-align:center">
+      <div style="font-size:9px;color:var(--mu)">LOVE</div>
+      <div style="font-size:11px;font-weight:600;color:var(--pk)">${h.love||'—'}</div>
+    </div>
+    <div style="background:var(--s2);border-radius:8px;padding:5px 8px;text-align:center">
+      <div style="font-size:9px;color:var(--mu)">CAREER</div>
+      <div style="font-size:11px;font-weight:600;color:var(--gn)">${h.career||'—'}</div>
+    </div>
+    <div style="background:var(--s2);border-radius:8px;padding:5px 8px;text-align:center">
+      <div style="font-size:9px;color:var(--mu)">ENERGY</div>
+      <div style="font-size:11px;font-weight:600;color:var(--am)">${h.energy||'—'}</div>
+    </div>
+    <div style="background:var(--s2);border-radius:8px;padding:5px 8px;text-align:center">
+      <div style="font-size:9px;color:var(--mu)">LUCKY</div>
+      <div style="font-size:11px;font-weight:600;color:var(--al)">${h.lucky_number||'—'}</div>
+    </div>
+  `;
+}
+
+// ── SPOTIFY ────────────────────────────────────────────
+const SPOTIFY_CLIENT_ID = 'YOUR_SPOTIFY_CLIENT_ID'; // User fills this in
+const SPOTIFY_REDIRECT = window.location.href.split('?')[0];
+const SPOTIFY_SCOPES = 'user-read-currently-playing user-top-read user-read-recently-played';
+
+function connectSpotify(){
+  // Generate PKCE challenge
+  const verifier = generateCodeVerifier();
+  localStorage.setItem('spotify_verifier', verifier);
+  generateCodeChallenge(verifier).then(challenge => {
+    const params = new URLSearchParams({
+      client_id: SPOTIFY_CLIENT_ID,
+      response_type: 'code',
+      redirect_uri: SPOTIFY_REDIRECT,
+      scope: SPOTIFY_SCOPES,
+      code_challenge_method: 'S256',
+      code_challenge: challenge,
+    });
+    window.location = `https://accounts.spotify.com/authorize?${params}`;
+  });
+}
+
+function generateCodeVerifier(){
+  const arr = new Uint8Array(32);
+  crypto.getRandomValues(arr);
+  return btoa(String.fromCharCode(...arr)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+}
+
+async function generateCodeChallenge(verifier){
+  const data = new TextEncoder().encode(verifier);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+}
+
+async function handleSpotifyCallback(){
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if(!code) return false;
+  const verifier = localStorage.getItem('spotify_verifier');
+  try{
+    const res = await fetch('https://accounts.spotify.com/api/token',{
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({
+        client_id: SPOTIFY_CLIENT_ID,
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: SPOTIFY_REDIRECT,
+        code_verifier: verifier,
+      })
+    });
+    const tokens = await res.json();
+    if(tokens.access_token){
+      localStorage.setItem('spotify_token', tokens.access_token);
+      localStorage.setItem('spotify_refresh', tokens.refresh_token);
+      localStorage.setItem('spotify_expires', Date.now() + tokens.expires_in * 1000);
+      window.history.replaceState({}, document.title, window.location.pathname);
+      await loadSpotifyData(tokens.access_token);
+      return true;
+    }
+  }catch(e){ console.error('Spotify auth error', e); }
+  return false;
+}
+
+async function getSpotifyToken(){
+  const token = localStorage.getItem('spotify_token');
+  const expires = parseInt(localStorage.getItem('spotify_expires')||'0');
+  if(token && Date.now() < expires - 60000) return token;
+  // Refresh
+  const refresh = localStorage.getItem('spotify_refresh');
+  if(!refresh) return null;
+  try{
+    const res = await fetch('https://accounts.spotify.com/api/token',{
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({ client_id: SPOTIFY_CLIENT_ID, grant_type: 'refresh_token', refresh_token: refresh })
+    });
+    const data = await res.json();
+    if(data.access_token){
+      localStorage.setItem('spotify_token', data.access_token);
+      localStorage.setItem('spotify_expires', Date.now() + data.expires_in * 1000);
+      return data.access_token;
+    }
+  }catch(e){}
+  return null;
+}
+
+async function loadSpotifyData(token){
+  if(!token) token = await getSpotifyToken();
+  if(!token){ document.getElementById('spotify-connect').style.display='flex'; document.getElementById('spotify-player').style.display='none'; return; }
+  document.getElementById('spotify-connect').style.display='none';
+  document.getElementById('spotify-player').style.display='block';
+
+  const headers = { Authorization: `Bearer ${token}` };
+
+  // Now playing
+  try{
+    const r = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {headers});
+    if(r.status === 200){
+      const d = await r.json();
+      if(d?.item){
+        document.getElementById('now-playing-art').src = d.item.album?.images?.[0]?.url||'';
+        document.getElementById('now-playing-track').textContent = d.item.name;
+        document.getElementById('now-playing-artist').textContent = d.item.artists?.map(a=>a.name).join(', ')||'';
+        document.getElementById('now-playing-link').href = d.item.external_urls?.spotify||'#';
+        document.getElementById('spotify-now-playing').style.display='block';
+      } else {
+        document.getElementById('spotify-now-playing').style.display='none';
+      }
+    } else {
+      document.getElementById('spotify-now-playing').style.display='none';
+    }
+  }catch(e){ document.getElementById('spotify-now-playing').style.display='none'; }
+
+  // Top tracks
+  try{
+    const r = await fetch('https://api.spotify.com/v1/me/top/tracks?limit=5&time_range=short_term', {headers});
+    const d = await r.json();
+    document.getElementById('spotify-top-tracks').innerHTML = (d.items||[]).map((t,i)=>`
+      <a href="${t.external_urls?.spotify||'#'}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:${i<4?'.5px solid var(--b)':'none'};text-decoration:none">
+        <div style="font-size:12px;color:var(--hi);width:16px;text-align:center;flex-shrink:0">${i+1}</div>
+        <img src="${t.album?.images?.[2]?.url||''}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;flex-shrink:0"/>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:500;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.name}</div>
+          <div style="font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.artists?.map(a=>a.name).join(', ')||''}</div>
+        </div>
+        <div style="font-size:16px">›</div>
+      </a>`).join('');
+  }catch(e){}
+
+  // Recently played
+  try{
+    const r = await fetch('https://api.spotify.com/v1/me/player/recently-played?limit=5', {headers});
+    const d = await r.json();
+    document.getElementById('spotify-recent').innerHTML = (d.items||[]).map((item,i)=>{
+      const t = item.track;
+      const time = new Date(item.played_at);
+      const timeStr = time.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+      return `<a href="${t.external_urls?.spotify||'#'}" target="_blank" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:${i<4?'.5px solid var(--b)':'none'};text-decoration:none">
+        <img src="${t.album?.images?.[2]?.url||''}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;flex-shrink:0"/>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:500;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.name}</div>
+          <div style="font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.artists?.map(a=>a.name).join(', ')||''}</div>
+        </div>
+        <div style="font-size:11px;color:var(--hi);flex-shrink:0">${timeStr}</div>
+      </a>`;
+    }).join('');
+  }catch(e){}
+}
+
+async function initSpotify(){
+  // Check if coming back from Spotify auth
+  const params = new URLSearchParams(window.location.search);
+  if(params.get('code')){
+    await handleSpotifyCallback();
+    return;
+  }
+  // Check if already connected
+  const token = await getSpotifyToken();
+  if(token){
+    await loadSpotifyData(token);
+  }
+  // Otherwise show connect button (already visible by default)
+}
+
 load();
+loadHoroscope();
+initSpotify();
 </script>
 </body>
 </html>
