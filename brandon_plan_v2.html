@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Plan">
+<title>Brandon's Plan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#08080E;--s1:#111118;--s2:#1A1A24;--b:rgba(255,255,255,0.07);
+  --t:#EEEDF8;--mu:#8887A0;--hi:#3D3C55;
+  --ac:#8B7CF6;--al:#B8ADFF;--ad:rgba(139,124,246,0.14);
+  --gn:#34D399;--gd:rgba(52,211,153,0.1);
+  --am:#FBBF24;--abd:rgba(251,191,36,0.1);
+  --rd:#F87171;--rdd:rgba(248,113,113,0.1);
+  --bl:#60A5FA;--bld:rgba(96,165,250,0.1);
+  --pk:#F472B6;--pkd:rgba(244,114,182,0.1);
+}
+html,body{background:var(--bg);color:var(--t);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;max-width:430px;margin:0 auto;min-height:100vh;font-size:15px}
+body{padding-bottom:140px}
+.panel{display:none}.panel.active{display:block}
+
+/* NAV */
+nav{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(17,17,24,0.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--b);display:flex;padding:8px 0 10px;z-index:100}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
+.ni-i{font-size:20px;color:var(--hi);transition:color .15s}
+.ni-l{font-size:10px;color:var(--hi);transition:color .15s}
+.ni.active .ni-i,.ni.active .ni-l{color:var(--al)}
+
+/* CHAT BAR */
+.chatbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(17,17,24,0.98);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--b);padding:8px 12px max(10px,env(safe-area-inset-bottom));z-index:101;display:flex;gap:8px;align-items:center}
+.chatbar input{flex:1;background:var(--s2);border:.5px solid var(--b);border-radius:22px;padding:10px 16px;color:var(--t);font-size:14px;outline:none;font-family:inherit}
+.chatbar input:focus{border-color:var(--ac)}
+.chatbar input::placeholder{color:var(--hi)}
+.chat-send{width:38px;height:38px;border-radius:50%;background:var(--ac);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;transition:opacity .2s}
+.chat-send:disabled{opacity:.4}
+.chat-reply{background:var(--s2);border:.5px solid var(--b);border-radius:12px;padding:10px 14px;margin:0 16px 10px;font-size:13px;color:var(--t);line-height:1.5;animation:fadeIn .3s ease}
+.chat-reply.error{border-color:var(--rd);color:var(--rd)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* LAYOUT */
+.hdr{padding:48px 20px 12px}
+.eyebrow{font-size:12px;color:var(--mu);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.h1{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.hsub{font-size:13px;color:var(--mu);margin-top:4px}
+.sl{font-size:11px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;padding:0 16px;margin:18px 0 8px;display:block}
+.card{background:var(--s1);border:.5px solid var(--b);border-radius:16px;padding:16px;margin:0 16px 12px}
+.hero{background:linear-gradient(135deg,#1A1535 0%,#111118 100%);border:.5px solid rgba(139,124,246,.25);border-radius:20px;padding:20px;margin:0 16px 12px;position:relative;overflow:hidden}
+.glow{position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(139,124,246,.15) 0%,transparent 70%);pointer-events:none}
+.hero-lbl{font-size:12px;color:var(--al);opacity:.8;margin-bottom:6px;font-weight:500}
+.hero-val{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.hero-sub{font-size:13px;color:var(--mu);margin-top:6px}
+.hbr{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:14px;margin-bottom:5px}
+.hb{height:6px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
+.hbf{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--al))}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin-bottom:12px}
+.mc{background:var(--s1);border:.5px solid var(--b);border-radius:14px;padding:14px}
+.ml{font-size:11px;color:var(--mu);margin-bottom:6px}
+.mv{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.ms2{font-size:11px;color:var(--mu);margin-top:3px}
+.badge{font-size:10px;padding:2px 8px;border-radius:99px;display:inline-block;font-weight:500;margin-top:4px}
+.br{background:var(--rdd);color:var(--rd)}.ba{background:var(--abd);color:var(--am)}.bg{background:var(--gd);color:var(--gn)}.bb{background:var(--bld);color:var(--bl)}.bp{background:var(--ad);color:var(--al)}
+.prog{height:5px;background:var(--s2);border-radius:99px;overflow:hidden;margin:6px 0}
+.pf{height:100%;border-radius:99px}
+.alert{border-left:2.5px solid;border-radius:0 12px 12px 0;padding:10px 14px;margin:0 16px 10px;font-size:13px;line-height:1.6}
+.ar{background:var(--rdd);border-color:var(--rd);color:#fca5a5}
+.aa{background:var(--abd);border-color:var(--am);color:#fcd34d}
+.ag{background:var(--gd);border-color:var(--gn);color:#6ee7b7}
+.streak{display:flex;align-items:center;gap:14px;background:var(--s2);border-radius:14px;padding:14px 16px;margin:0 16px 12px}
+.snum{font-size:32px;font-weight:700;color:var(--am);line-height:1}
+.sbtn{background:var(--abd);border:.5px solid var(--am);border-radius:10px;padding:9px 16px;color:var(--am);font-size:13px;cursor:pointer;font-weight:600}
+.fc{background:linear-gradient(135deg,#1A2035 0%,#111118 100%);border:.5px solid rgba(96,165,250,.2);border-radius:16px;padding:16px;margin:0 16px 12px}
+
+/* EVENTS */
+.ec{background:var(--s1);border:.5px solid var(--b);border-radius:16px;margin:0 16px 10px;overflow:hidden}
+.eh{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.ei{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.eb{padding:12px 16px 14px;border-top:.5px solid var(--b);font-size:13px;color:var(--mu);line-height:1.5}
+
+/* CONFLICT RESOLVER */
+.conflict-card{background:var(--s1);border:1.5px solid var(--am);border-radius:16px;margin:0 16px 12px;overflow:hidden}
+.conflict-header{background:var(--abd);padding:12px 16px;display:flex;align-items:center;gap:8px}
+.conflict-title{font-size:13px;font-weight:600;color:var(--am)}
+.conflict-body{padding:14px 16px}
+.conflict-events{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.ce{background:var(--s2);border-radius:12px;padding:12px}
+.ce-icon{font-size:20px;margin-bottom:6px}
+.ce-name{font-size:13px;font-weight:600;color:var(--t);line-height:1.3}
+.ce-time{font-size:11px;color:var(--mu);margin-top:3px}
+.ce-detail{font-size:11px;color:var(--mu);margin-top:4px;line-height:1.4}
+.conflict-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ca{font-size:12px;font-weight:600;padding:8px 14px;border-radius:99px;border:none;cursor:pointer;transition:opacity .2s}
+.ca:active{opacity:.7}
+.ca-keep{background:var(--gd);color:var(--gn)}
+.ca-skip{background:var(--rdd);color:var(--rd)}
+.ca-split{background:var(--ad);color:var(--al)}
+.ca-decide{background:var(--abd);color:var(--am)}
+.resolved-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;margin-top:8px}
+.rb-go{background:var(--gd);color:var(--gn)}
+.rb-skip{background:var(--rdd);color:var(--rd)}
+.rb-split{background:var(--ad);color:var(--al)}
+
+/* TODOS */
+.ti{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:.5px solid var(--b)}
+.ti:last-child{border-bottom:none}
+.ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--hi);flex-shrink:0;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.ck.done{background:var(--gn);border-color:var(--gn)}
+.ck.done::after{content:'✓';font-size:11px;color:#08080E;font-weight:700}
+.tt{font-size:14px;color:var(--t);line-height:1.4}
+.tt.done{text-decoration:line-through;color:var(--hi)}
+.tsub{font-size:12px;color:var(--mu);margin-top:2px}
+
+/* THERAPY */
+.thc{background:var(--s1);border:1.5px solid var(--gn);border-radius:16px;padding:16px;margin:0 16px 12px}
+.tcs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.tc{background:var(--s2);border-radius:10px;padding:10px;text-align:center}
+.tcv{font-size:20px;font-weight:700}
+.tcs2{font-size:10px;color:var(--mu);margin-top:2px}
+.gbtn{width:100%;background:var(--gd);border:.5px solid var(--gn);border-radius:10px;padding:11px;color:var(--gn);font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
+
+/* CHILI'S */
+.sdots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sdot{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--hi);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--hi);transition:all .2s}
+.sdot.w{background:var(--gd);border-color:var(--gn);color:var(--gn);font-weight:700}
+
+/* DEBT */
+.dr{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid var(--b)}
+.dr:last-child{border-bottom:none}
+.dd{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* BUDGET */
+.br2{display:flex;justify-content:space-between;padding:8px 0;border-bottom:.5px solid var(--b);font-size:13px}
+.br2:last-child{border-bottom:none}
+.blbl{color:var(--mu)}
+
+/* MILESTONES */
+.msw{display:flex;gap:14px;padding-bottom:20px;position:relative}
+.msw:not(:last-child)::after{content:'';position:absolute;left:15px;top:34px;bottom:0;width:1px;background:var(--b)}
+.msd{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;border:1.5px solid}
+.msn{background:var(--ad);border-color:var(--ac)}.msf{background:var(--s2);border-color:var(--b)}
+.msd-date{font-size:11px;color:var(--mu);margin-bottom:3px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.msd-title{font-size:14px;font-weight:600}
+.msd-sub{font-size:12px;color:var(--mu);margin-top:3px}
+
+/* ADD EVENT FORM */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--s1);border-radius:20px 20px 0 0;padding:20px 16px 40px;width:100%;max-width:430px;max-height:80vh;overflow-y:auto}
+.modal-title{font-size:17px;font-weight:600;margin-bottom:16px}
+.form-field{margin-bottom:12px}
+.form-label{font-size:12px;color:var(--mu);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.06em}
+.form-input{width:100%;background:var(--s2);border:.5px solid var(--b);border-radius:10px;padding:10px 12px;color:var(--t);font-size:14px;outline:none;font-family:inherit}
+.form-input:focus{border-color:var(--ac)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-primary{width:100%;background:var(--ac);border:none;border-radius:12px;padding:14px;color:white;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px}
+.btn-secondary{width:100%;background:transparent;border:.5px solid var(--b);border-radius:12px;padding:12px;color:var(--mu);font-size:14px;cursor:pointer;margin-top:8px}
+
+select{width:100%;background:var(--s2);border:.5px solid var(--b);border-radius:10px;padding:10px 12px;color:var(--t);font-size:14px;outline:none;margin-bottom:10px;font-family:inherit;-webkit-appearance:none}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="panel-home" class="panel active">
+  <div class="hdr">
+    <div class="eyebrow" id="greeting">Good morning, Brandon</div>
+    <div class="h1">Brandon's Plan</div>
+    <div class="hsub" id="today-date"></div>
+  </div>
+  <div id="chat-reply-home"></div>
+  <div class="streak">
+    <div class="snum" id="snum">0</div>
+    <div style="flex:1"><div style="font-size:14px;font-weight:500">day streak</div><div style="font-size:11px;color:var(--mu);margin-top:2px">Show up every day</div></div>
+    <button class="sbtn" onclick="checkIn()">Check in</button>
+  </div>
+  <div class="hero">
+    <div class="glow"></div>
+    <div class="hero-lbl">Total debt remaining</div>
+    <div class="hero-val" id="hdebt">$76,956</div>
+    <div class="hero-sub" id="hpaid">Every payment counts</div>
+    <div class="hbr"><span>net worth: -$55,889</span><span id="hpct">0%</span></div>
+    <div class="hb"><div class="hbf" id="hbar" style="width:0%"></div></div>
+  </div>
+  <div class="fc">
+    <div style="font-size:11px;color:var(--bl);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">15-minute focus today</div>
+    <div style="font-size:16px;font-weight:600;margin-bottom:4px" id="ftitle"></div>
+    <div style="font-size:13px;color:var(--mu)" id="fsub"></div>
+  </div>
+  <span class="sl">savings goals</span>
+  <div class="card" id="slist"></div>
+  <span class="sl">next up</span>
+  <div id="nextevent"></div>
+</div>
+
+<!-- EVENTS + CONFLICTS -->
+<div id="panel-events" class="panel">
+  <div class="hdr">
+    <div class="eyebrow">2026</div>
+    <div class="h1">Events</div>
+    <div class="hsub">Tap a conflict to decide what you're doing</div>
+  </div>
+  <div id="chat-reply-events"></div>
+  <div id="conflicts-section"></div>
+  <span class="sl" id="all-events-label">all events</span>
+  <div id="elist"></div>
+  <div style="padding:0 16px;margin-bottom:12px">
+    <button class="btn-primary" onclick="openAddEvent()" style="background:var(--ad);color:var(--al);border:.5px solid var(--ac)">+ Add event</button>
+  </div>
+</div>
+
+<!-- BUDGET -->
+<div id="panel-budget" class="panel">
+  <div class="hdr">
+    <div class="eyebrow">monthly</div>
+    <div class="h1">Budget</div>
+    <div class="hsub">Real numbers · June 2026</div>
+  </div>
+  <div id="chat-reply-budget"></div>
+  <div class="mg">
+    <div class="mc"><div class="ml">take-home/mo</div><div class="mv" style="color:var(--gn)">$4,943</div><div class="ms2">2 paychecks</div></div>
+    <div class="mc"><div class="ml">breathing room</div><div class="mv" style="color:var(--gn)">$1,303</div><div class="ms2">after bills</div></div>
+    <div class="mc"><div class="ml">chili's adds</div><div class="mv" style="color:var(--al)">$620</div><div class="ms2">4 shifts/mo</div></div>
+    <div class="mc"><div class="ml">next 3-paycheck</div><div class="mv" style="color:var(--am)">Sept 30</div><div class="ms2">wipe CCs</div></div>
+  </div>
+  <span class="sl">bills + due dates</span>
+  <div class="card">
+    <div class="br2"><div class="blbl">🏠 Rent (BILT)</div><div>$968 · due 1st</div></div>
+    <div class="br2"><div class="blbl">⚡ Energy</div><div>$190 · due 15th</div></div>
+    <div class="br2"><div class="blbl">🚗 Car payment</div><div>$481 · due 17th</div></div>
+    <div class="br2"><div class="blbl">🛡️ Insurance</div><div>$434 · due 22nd</div></div>
+    <div class="br2"><div class="blbl">📶 Wifi (Fios)</div><div>$70 · monthly</div></div>
+    <div class="br2"><div class="blbl">📱 Phone</div><div>$67 · monthly</div></div>
+    <div class="br2"><div class="blbl">🎓 Student loans</div><div>~$300 · IBR</div></div>
+    <div class="br2"><div class="blbl">💳 CC minimums</div><div>$75 · monthly</div></div>
+    <div class="br2"><div class="blbl">✂️ Haircuts</div><div>$140 · 2x/mo</div></div>
+    <div class="br2"><div class="blbl">❤️ Date fund</div><div>$250 · monthly</div></div>
+    <div class="br2"><div class="blbl">🍎 Apple</div><div>$17 · monthly</div></div>
+    <div class="br2"><div class="blbl">🍽️ Food + misc</div><div>$600 · est.</div></div>
+  </div>
+  <span class="sl">credit cards</span>
+  <div class="card">
+    <div class="br2"><div class="blbl">Cap One Platinum</div><div style="color:var(--rd)">$1,009 · closes 11th</div></div>
+    <div class="br2"><div class="blbl">Credit One Visa</div><div style="color:var(--rd)">$331 · closes 14th</div></div>
+    <div class="br2"><div class="blbl">Cap One Quicksilver</div><div style="color:var(--rd)">$254 · closes 18th</div></div>
+  </div>
+  <div class="alert aa"><strong>401k loans: $246.88/mo</strong> Pre-paycheck. Pay both off before leaving Capital One in 2029 or face ~$3,161 in penalties.</div>
+  <div class="alert ar"><strong>Car at 14.21% APR</strong> $237/mo pure interest. Refinance Nov 2026 — saves $3,600–$4,200.</div>
+</div>
+
+<!-- DEBTS -->
+<div id="panel-debts" class="panel">
+  <div class="hdr">
+    <div class="eyebrow">pay it down</div>
+    <div class="h1">Debts</div>
+    <div class="hsub" id="dsub">Loading...</div>
+  </div>
+  <div id="chat-reply-debts"></div>
+  <div id="dlist"></div>
+  <span class="sl">log a payment</span>
+  <div class="card">
+    <select id="dsel"></select>
+    <div style="display:flex;gap:8px">
+      <input class="form-input" type="number" id="dinput" placeholder="New balance ($)" style="margin-bottom:0" />
+      <button class="btn-primary" onclick="updateDebt()" style="width:auto;padding:10px 16px;margin-top:0">Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHILI'S -->
+<div id="panel-chilis" class="panel">
+  <div class="hdr">
+    <div class="eyebrow">second income</div>
+    <div class="h1" id="cheader">27 / 55 shifts</div>
+    <div class="hsub">2026 goal · phase out Dec 2026</div>
+  </div>
+  <div id="chat-reply-chilis"></div>
+  <div class="hero">
+    <div class="glow"></div>
+    <div class="hero-lbl">Projected 2026 income</div>
+    <div class="hero-val" id="cincome">$0</div>
+    <div class="hero-sub" id="csub">shifts remaining</div>
+    <div class="hbr"><span id="cwl">27 worked</span><span id="cpct">49%</span></div>
+    <div class="hb"><div class="hbf" id="cbar" style="width:49%"></div></div>
+  </div>
+  <div class="mg">
+    <div class="mc"><div class="ml">net per shift</div><div class="mv" style="color:var(--gn)">~$155</div><div class="ms2">incl. cash tips</div></div>
+    <div class="mc"><div class="ml">monthly target</div><div class="mv" style="color:var(--al)">4 shifts</div><div class="ms2">Jun–Dec</div></div>
+  </div>
+  <span class="sl">jun–dec 2026</span>
+  <div class="card" id="cmonths"></div>
+  <div style="display:flex;gap:10px;padding:0 16px;margin-top:4px">
+    <button class="btn-primary" style="flex:1" onclick="addShift()">+ Log shift</button>
+    <button class="btn-primary" style="flex:1;background:var(--rdd);color:var(--rd);border:.5px solid var(--rd)" onclick="removeShift()">− Remove</button>
+  </div>
+</div>
+
+<!-- JOURNEY -->
+<div id="panel-journey" class="panel">
+  <div class="hdr">
+    <div class="eyebrow">the long game</div>
+    <div class="h1">Journey</div>
+    <div class="hsub">Alexandria → Charlottesville → everywhere</div>
+  </div>
+  <div id="chat-reply-journey"></div>
+  <span class="sl">to-do list</span>
+  <div class="card">
+    <div class="prog" style="margin-bottom:8px"><div class="pf" id="tprog" style="width:0%;background:var(--ac)"></div></div>
+    <div style="font-size:12px;color:var(--mu);margin-bottom:12px" id="tplbl">0 of 0 done</div>
+    <div id="turgent"></div>
+  </div>
+  <span class="sl">this week</span>
+  <div class="card" id="tweek"></div>
+  <span class="sl">upcoming</span>
+  <div class="card" id="tupcoming"></div>
+  <div style="display:flex;gap:8px;padding:0 16px;margin-top:4px">
+    <input class="form-input" id="ntodo" placeholder="Add a task..." />
+    <button class="btn-primary" onclick="addTodo()" style="width:auto;padding:10px 16px;margin-top:0">Add</button>
+  </div>
+  <span class="sl">therapy tracker</span>
+  <div class="thc">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div style="width:38px;height:38px;border-radius:10px;background:var(--gd);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🧠</div>
+      <div><div style="font-size:15px;font-weight:600">Charity Gary · Talkspace</div><div style="font-size:12px;color:var(--mu);margin-top:2px">2-week cadence · midday sessions</div></div>
+    </div>
+    <div class="tcs">
+      <div class="tc"><div class="tcv" id="tdays" style="color:var(--rd)">48</div><div class="tcs2">days since</div></div>
+      <div class="tc"><div class="tcv" style="color:var(--al)">14</div><div class="tcs2">day target</div></div>
+      <div class="tc"><div class="tcv" id="tover" style="color:var(--rd)">34</div><div class="tcs2">overdue</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--mu);margin-bottom:4px" id="tlbl">Overdue — book your next session</div>
+    <div class="prog"><div class="pf" id="tpbar" style="width:100%;background:var(--rd)"></div></div>
+    <button class="gbtn" onclick="logTherapy()">✓ Logged a session</button>
+  </div>
+  <span class="sl">5-year milestones</span>
+  <div class="card">
+    <div class="msw"><div class="msd msn">💳</div><div><div class="msd-date">July 1, 2026</div><div class="msd-title">Switch student loans to IBR/RAP</div><div class="msd-sub">studentaid.gov — hard deadline</div></div></div>
+    <div class="msw"><div class="msd msn">🎯</div><div><div class="msd-date">Sept 2026</div><div class="msd-title">Wipe all 3 credit cards</div><div class="msd-sub">3-paycheck bonus month — zero them out</div></div></div>
+    <div class="msw"><div class="msd msf">🚗</div><div><div class="msd-date">Nov 2026</div><div class="msd-title">Refinance car loan</div><div class="msd-sub">14.21% → 7–9% · saves $3,600–$4,200</div></div></div>
+    <div class="msw"><div class="msd msf">🛡️</div><div><div class="msd-date">Oct 22, 2026</div><div class="msd-title">Insurance prepay</div><div class="msd-sub">$2,604 upfront · Bristol West</div></div></div>
+    <div class="msw"><div class="msd msf">💍</div><div><div class="msd-date">Mar/Apr 2027</div><div class="msd-title">Propose in Europe</div><div class="msd-sub">Paris · ring fully funded · book photographer</div></div></div>
+    <div class="msw"><div class="msd msf">🏠</div><div><div class="msd-date">May 2027</div><div class="msd-title">Lease ends · new chapter</div><div class="msd-sub">Alexandria → engaged · move forward</div></div></div>
+    <div class="msw"><div class="msd msf">📚</div><div><div class="msd-date">Fall 2027</div><div class="msd-title">Start 7Sage LSAT prep</div><div class="msd-sub">Target 168+ · treat it like a job</div></div></div>
+    <div class="msw"><div class="msd msf">💒</div><div><div class="msd-date">2028</div><div class="msd-title">Get married</div><div class="msd-sub">175 guests · celebrate big</div></div></div>
+    <div class="msw"><div class="msd msf">⚖️</div><div><div class="msd-date">Fall 2029</div><div class="msd-title">1L at UVA Law</div><div class="msd-sub">Move to Charlottesville · trust & estates</div></div></div>
+    <div class="msw"><div class="msd msf">🎓</div><div><div class="msd-date">2032</div><div class="msd-title">Become an attorney</div><div class="msd-sub">Everything you're building leads here</div></div></div>
+  </div>
+</div>
+
+<!-- ADD EVENT MODAL -->
+<div class="modal-overlay" id="add-event-modal">
+  <div class="modal">
+    <div class="modal-title">Add an event</div>
+    <div class="form-field">
+      <label class="form-label">Event name</label>
+      <input class="form-input" id="ae-name" placeholder="e.g. Dinner at RPM Steak" />
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label">Date</label>
+        <input class="form-input" id="ae-date" type="date" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Time</label>
+        <input class="form-input" id="ae-time" type="time" />
+      </div>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Location</label>
+      <input class="form-input" id="ae-location" placeholder="e.g. RPM Steak, DC" />
+    </div>
+    <div class="form-field">
+      <label class="form-label">Notes</label>
+      <input class="form-input" id="ae-notes" placeholder="Any details..." />
+    </div>
+    <div class="form-field">
+      <label class="form-label">Emoji</label>
+      <input class="form-input" id="ae-emoji" placeholder="🎉" maxlength="2" />
+    </div>
+    <button class="btn-primary" onclick="saveNewEvent()">Add to plan</button>
+    <button class="btn-secondary" onclick="closeAddEvent()">Cancel</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="ni active" onclick="sw('home',this)"><div class="ni-i">🏠</div><span class="ni-l">Home</span></div>
+  <div class="ni" onclick="sw('events',this)"><div class="ni-i">📅</div><span class="ni-l">Events</span></div>
+  <div class="ni" onclick="sw('budget',this)"><div class="ni-i">💰</div><span class="ni-l">Budget</span></div>
+  <div class="ni" onclick="sw('debts',this)"><div class="ni-i">📉</div><span class="ni-l">Debts</span></div>
+  <div class="ni" onclick="sw('chilis',this)"><div class="ni-i">🌶️</div><span class="ni-l">Chili's</span></div>
+  <div class="ni" onclick="sw('journey',this)"><div class="ni-i">🗺️</div><span class="ni-l">Journey</span></div>
+</nav>
+
+<!-- CHAT BAR -->
+<div class="chatbar">
+  <input id="chat-input" placeholder="Tell me anything... 'paid IRS today', 'add dinner Friday 7pm'" onkeydown="if(event.key==='Enter')sendChat()" />
+  <button class="chat-send" id="chat-btn" onclick="sendChat()">↑</button>
+</div>
+
+<script>
+const SK='bv7',TK='bth4',DK='btd6',EK='bev2',CFK='bcf1';
+const GTOTAL=76956,CG=55,CD=27,NPS=155,AE_INCOME=3284;
+
+const DEBTS=[
+  {k:'irs',l:'IRS (2024 taxes)',o:300,n:'Pay today · irs.gov',c:'var(--rd)'},
+  {k:'dc',l:'DC tickets (11 tickets)',o:2936,n:'dmv.dc.gov · ~$2,917 w/ surcharge',c:'var(--rd)'},
+  {k:'va',l:'VA registration sticker',o:450,n:'Call court first · citation #0055248428',c:'var(--rd)'},
+  {k:'apt',l:'Apartment (collections)',o:3000,n:'Offer $500 pay-for-delete',c:'var(--am)'},
+  {k:'cca',l:'Cap One Platinum',o:1009,n:'Closes 11th · Sept bonus',c:'var(--am)'},
+  {k:'ccb',l:'Credit One Visa',o:331,n:'Closes 14th · over limit',c:'var(--am)'},
+  {k:'ccc',l:'Cap One Quicksilver',o:254,n:'Closes 18th',c:'var(--am)'},
+  {k:'l2',l:'401k Loan 02 (9.0%)',o:1609,n:'$20.64/paycheck · pay off 2028',c:'var(--bl)'},
+  {k:'l1',l:'401k Loan 01 (9.5%)',o:7424,n:'$102.80/paycheck · pay off 2028',c:'var(--bl)'},
+  {k:'car',l:'Car loan (14.21% APR)',o:20093,n:'Refinance Nov 2026',c:'var(--al)'},
+  {k:'sl',l:'Student loans',o:40000,n:'Switch IBR/RAP by July 1',c:'var(--mu)'},
+];
+const SAV=[
+  {k:'emergency',l:'Emergency fund',t:5000,c:'var(--gn)'},
+  {k:'ring',l:'Ring fund 💍',t:6000,c:'var(--al)'},
+  {k:'travel',l:'Travel fund 2026',t:4175,c:'var(--bl)'},
+  {k:'wedding',l:'Wedding fund',t:25000,c:'var(--am)'},
+  {k:'law',l:'Law school fund',t:35000,c:'var(--mu)'},
+];
+const DEFAULT_EVENTS=[
+  {id:'e1',e:'🎶',n:'Detroit Gospel Legends Tour',d:'2026-06-20T19:00:00',tx:'MGM National Harbor · Fred Hammond, Marvin Sapp, Clark Sisters',c:'var(--al)',cf:null,status:'going'},
+  {id:'e2',e:'🍰',n:'Cheesecake Factory',d:'2026-06-23T18:30:00',tx:'6:30pm dinner · STILL NEED TO MAKE RESERVATION',c:'var(--am)',cf:null,status:'going'},
+  {id:'e3',e:'🎉',n:'Lamarrius Going Away Weekend',d:'2026-06-25T18:00:00',tx:'Thu–Sun @ The Edition, Hyattsville · Fri section · Sat cookout · Sun brunch',c:'var(--am)',cf:null,status:'going'},
+  {id:'e4',e:'🎂',n:"Skyy's 21st Surprise Pool Party",d:'2026-06-27T14:00:00',tx:'6807 Pamela Ln, Clinton MD · 2–8pm · bring a towel',c:'var(--pk)',cf:'e3',status:'undecided'},
+  {id:'e5',e:'🏃',n:'Firecracker 10K',d:'2026-07-04T06:00:00',tx:'Lake Elkhorn, Columbia MD · leave 5:15am · packet pickup race morning',c:'var(--gn)',cf:'e6',status:'going'},
+  {id:'e6',e:'👋',n:"Caleb's Going Away Party",d:'2026-07-04T14:00:00',tx:'Jul 4 afternoon · location TBD',c:'var(--am)',cf:'e5',status:'undecided'},
+  {id:'e7',e:'🎵',n:'Usher & Chris Brown',d:'2026-07-13T19:00:00',tx:'FedEx Field, Landover MD · $425/person · paid ✓ · $35 parking',c:'var(--al)',cf:null,status:'going'},
+  {id:'e8',e:'🎾',n:'DC Open Tennis',d:'2026-07-25T12:00:00',tx:'Rock Creek Park Tennis Center · with Indya',c:'var(--gn)',cf:null,status:'going'},
+  {id:'e9',e:'👑',n:"Indya — Kings Dominion",d:'2026-07-26T09:00:00',tx:"Indya's family trip · may visit dad's new house",c:'var(--bl)',cf:null,status:'going'},
+  {id:'e10',e:'🎉',n:"New Orleans — Brianna's Bday",d:'2026-08-06T00:00:00',tx:'Flights booked DCA→MSY · Aug 6–10',c:'var(--am)',cf:null,status:'going'},
+  {id:'e11',e:'🚢',n:'Cruise',d:'2026-08-14T00:00:00',tx:'Aug 14–23 · cruise paid ✓ · budget ~$625 excursions',c:'var(--bl)',cf:null,status:'going'},
+  {id:'e12',e:'🍖',n:"Uncle Renny's Cookout",d:'2026-09-05T12:00:00',tx:'Ask Indya to get details from Aunt Ann — TBD',c:'var(--am)',cf:null,status:'undecided'},
+  {id:'e13',e:'🚀',n:'AfroTech 2026 · Houston',d:'2026-11-02T08:00:00',tx:'George R. Brown Convention Center · Nov 2–6 · Cap One sending you',c:'var(--al)',cf:null,status:'going'},
+  {id:'e14',e:'🎆',n:'New Orleans NYE',d:'2026-12-30T00:00:00',tx:"Dec 30–Jan 3 · NYE + Krewe of Athena Ball Jan 2 · confirm grandma's table",c:'var(--gn)',cf:null,status:'going'},
+];
+const FOCUS=[
+  {t:'Pay IRS $300 today',s:'irs.gov/payments — 10 minutes'},
+  {t:'Switch student loans to IBR/RAP',s:'studentaid.gov — July 1 deadline'},
+  {t:'Check DC ticket exact balance',s:'dmv.dc.gov — know the real number'},
+  {t:'Book therapy with Charity Gary',s:'Talkspace · midday slot'},
+  {t:'Book NYE New Orleans hotel',s:'Sugar Bowl weekend — sells out early'},
+  {t:'Make Cheesecake Factory reservation',s:'Tuesday Jun 23 at 6:30pm'},
+  {t:'Call apartment collections',s:'Offer $500 pay-for-delete · mice documentation'},
+];
+const TODOS=[
+  {id:'t1',t:'Pay IRS $300',s:'irs.gov/payments — 10 minutes',b:'today',bc:'br',c:'urgent',done:false},
+  {id:'t2',t:'Pay Quicksilver card',s:'Statement closes TODAY',b:'today',bc:'br',c:'urgent',done:false},
+  {id:'t3',t:'Switch student loans to IBR/RAP',s:'studentaid.gov — July 1 deadline',b:'urgent',bc:'br',c:'urgent',done:false},
+  {id:'t4',t:'Pay DC tickets',s:'dmv.dc.gov — verify exact amount first',b:'urgent',bc:'br',c:'urgent',done:false},
+  {id:'t5',t:'Book NYE New Orleans hotel',s:'Dec 30–Jan 3 · Sugar Bowl weekend',b:'urgent',bc:'br',c:'urgent',done:false},
+  {id:'t6',t:'Make Cheesecake Factory reservation',s:'Tuesday Jun 23 at 6:30pm',b:'today',bc:'br',c:'urgent',done:false},
+  {id:'t7',t:'Call VA court re: $450 ticket',s:'Citation #0055248428 · find payment date first',b:'this week',bc:'ba',c:'week',done:false},
+  {id:'t8',t:'Book therapy with Charity Gary',s:'Talkspace · midday slot · overdue',b:'this week',bc:'ba',c:'week',done:false},
+  {id:'t9',t:'Call apartment collections',s:'Offer $500 pay-for-delete · mice evidence',b:'this week',bc:'ba',c:'week',done:false},
+  {id:'t10',t:"Clarify grandma's ball seats",s:'$400/person or is she covering?',b:'this week',bc:'ba',c:'week',done:false},
+  {id:'t11',t:"Ask Indya about Uncle Renny cookout",s:'Get details from Aunt Ann',b:'this week',bc:'ba',c:'week',done:false},
+  {id:'t12',t:'Open 2 HYSA accounts',s:'Emergency fund + ring fund — separate',b:'this month',bc:'bb',c:'week',done:false},
+  {id:'t13',t:'Check Capital One EdAssist',s:'$5,250/yr — use for LSAT prep',b:'this month',bc:'bb',c:'week',done:false},
+  {id:'t14',t:'Refinance car loan',s:'After Sept CC payoff · target 7–9%',b:'Nov 2026',bc:'bp',c:'upcoming',done:false},
+  {id:'t15',t:'Pay off both 401k loans',s:'Before leaving Capital One — $3,161 penalty risk',b:'2028',bc:'bp',c:'upcoming',done:false},
+  {id:'t16',t:'Apply for Costco Citi card',s:'Q1 2027 after credit score recovers',b:'Q1 2027',bc:'bp',c:'upcoming',done:false},
+  {id:'t17',t:'Budget for Krewe of Athena attire',s:'Tux for you + formal gown for Indya',b:'before Dec',bc:'bp',c:'upcoming',done:false},
+  {id:'t18',t:"Give Chili's notice",s:'Late November · 4 weeks · professional',b:'Nov 2026',bc:'bp',c:'upcoming',done:false},
+];
+const MOS=['Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+let st={streak:0,lastCheckin:null,debts:Object.fromEntries(DEBTS.map(d=>[d.k,d.o])),sav:{emergency:125,ring:0,travel:0,wedding:0,law:0},ch:{total:27,mos:{}}};
+let th={last:new Date('2026-05-01').toISOString()};
+let todos=JSON.parse(JSON.stringify(TODOS));
+let events=JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+
+async function load(){
+  try{const r=await window.storage.get(SK);if(r?.value)st={...st,...JSON.parse(r.value)}}catch(e){}
+  try{const r=await window.storage.get(TK);if(r?.value)th=JSON.parse(r.value)}catch(e){}
+  try{const r=await window.storage.get(DK);if(r?.value)todos=JSON.parse(r.value)}catch(e){}
+  try{const r=await window.storage.get(EK);if(r?.value)events=JSON.parse(r.value)}catch(e){}
+  render();
+}
+async function save(){
+  try{
+    await window.storage.set(SK,JSON.stringify(st));
+    await window.storage.set(TK,JSON.stringify(th));
+    await window.storage.set(DK,JSON.stringify(todos));
+    await window.storage.set(EK,JSON.stringify(events));
+  }catch(e){}
+}
+const fmt=n=>'$'+Math.round(n).toLocaleString();
+const pct=(v,t)=>Math.min(100,Math.round(v/t*100));
+const daysUntil=d=>Math.max(0,Math.round((new Date(d)-new Date())/86400000));
+const fmtDate=d=>new Date(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+
+function sw(n,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+  document.querySelectorAll('.ni').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  // Clear reply boxes when switching
+  document.querySelectorAll('[id^="chat-reply"]').forEach(el=>el.innerHTML='');
+}
+
+function checkIn(){
+  const t=new Date().toDateString(),y=new Date(Date.now()-86400000).toDateString();
+  if(st.lastCheckin===t)return;
+  st.streak=st.lastCheckin===y?st.streak+1:1;st.lastCheckin=t;save();render();
+}
+function updateDebt(){
+  const k=document.getElementById('dsel').value,v=parseFloat(document.getElementById('dinput').value);
+  if(isNaN(v)||v<0)return;st.debts[k]=v;document.getElementById('dinput').value='';save();render();
+}
+function addShift(){
+  const m=new Date().toLocaleString('default',{month:'short'});
+  if(!st.ch.mos[m])st.ch.mos[m]=0;st.ch.mos[m]++;
+  st.ch.total=CD+Object.values(st.ch.mos).reduce((a,b)=>a+b,0);save();render();
+}
+function removeShift(){
+  const m=new Date().toLocaleString('default',{month:'short'});
+  if((st.ch.mos[m]||0)>0){st.ch.mos[m]--;st.ch.total=CD+Object.values(st.ch.mos).reduce((a,b)=>a+b,0);save();render();}
+}
+function toggleDot(m,i){
+  if(!st.ch.mos[m])st.ch.mos[m]=0;
+  st.ch.mos[m]=i<st.ch.mos[m]?i:i+1;
+  st.ch.total=CD+Object.values(st.ch.mos).reduce((a,b)=>a+b,0);save();render();
+}
+function logTherapy(){th.last=new Date().toISOString();const t=todos.find(x=>x.id==='t8');if(t)t.done=true;save();render();}
+function toggle(id){const t=todos.find(x=>x.id===id);if(t){t.done=!t.done;save();render();}}
+function addTodo(){
+  const inp=document.getElementById('ntodo'),v=inp.value.trim();if(!v)return;
+  todos.push({id:'c'+Date.now(),t:v,s:'',b:'added',bc:'bb',c:'week',done:false});
+  inp.value='';save();render();
+}
+
+// CONFLICT RESOLVER
+function resolveConflict(eventId, decision){
+  const ev=events.find(e=>e.id===eventId);
+  if(!ev)return;
+  ev.status=decision;
+  // If split — both can be partially attended
+  if(decision==='split'){
+    const conflictEv=events.find(e=>e.id===ev.cf);
+    if(conflictEv)conflictEv.status='split';
+  }
+  save();render();
+  // Show confirmation
+  showChatReply(`Got it — ${decision==='going'?'You\'re going to '+ev.n:decision==='skip'?'Skipping '+ev.n:'Splitting the day between both events'}. Calendar updated.`,'home');
+}
+
+// ADD EVENT FORM
+function openAddEvent(){document.getElementById('add-event-modal').classList.add('open');}
+function closeAddEvent(){document.getElementById('add-event-modal').classList.remove('open');}
+function saveNewEvent(){
+  const name=document.getElementById('ae-name').value.trim();
+  const date=document.getElementById('ae-date').value;
+  const time=document.getElementById('ae-time').value;
+  const location=document.getElementById('ae-location').value.trim();
+  const notes=document.getElementById('ae-notes').value.trim();
+  const emoji=document.getElementById('ae-emoji').value.trim()||'📅';
+  if(!name||!date)return;
+  const dateStr=date+(time?'T'+time+':00':'T12:00:00');
+  events.push({
+    id:'ev'+Date.now(),e:emoji,n:name,
+    d:dateStr,
+    tx:(location?location+' · ':'')+notes,
+    c:'var(--al)',cf:null,status:'going'
+  });
+  save();render();closeAddEvent();
+  showChatReply(`Added "${name}" on ${fmtDate(dateStr)} to your events! 🎉`,'events');
+  // Clear form
+  ['ae-name','ae-date','ae-time','ae-location','ae-notes','ae-emoji'].forEach(id=>document.getElementById(id).value='');
+}
+
+// AI CHAT
+async function sendChat(){
+  const input=document.getElementById('chat-input');
+  const msg=input.value.trim();
+  if(!msg)return;
+  input.value='';
+  const btn=document.getElementById('chat-btn');
+  btn.disabled=true;btn.textContent='…';
+
+  // Figure out which panel is active
+  const activePanel=document.querySelector('.panel.active')?.id?.replace('panel-','')||'home';
+  const replyEl=document.getElementById('chat-reply-'+activePanel)||document.getElementById('chat-reply-home');
+
+  // Show thinking
+  replyEl.innerHTML=`<div class="chat-reply" style="color:var(--mu)">Thinking...</div>`;
+
+  // Build context for Claude
+  const totalDebt=Object.values(st.debts).reduce((a,b)=>a+b,0);
+  const context=`You are Brandon's personal finance and life planning assistant inside his 5-year plan app. You understand his full situation:
+
+FINANCIAL STATE:
+- Total debt: ${fmt(totalDebt)} (IRS $${st.debts.irs}, DC tickets $${st.debts.dc}, VA ticket $${st.debts.va}, Apartment $${st.debts.apt}, CC Platinum $${st.debts.cca}, CC Credit One $${st.debts.ccb}, CC Quicksilver $${st.debts.ccc}, 401k Loan1 $${st.debts.l1}, 401k Loan2 $${st.debts.l2}, Car $${st.debts.car}, Student loans $${st.debts.sl})
+- Savings: Emergency $${st.sav.emergency}, Ring $${st.sav.ring}, Travel $${st.sav.travel}
+- Chili's shifts: ${st.ch.total}/${CG} worked, goal is 55 for 2026
+- Capital One take-home: $2,471.42 biweekly
+- Car APR: 14.21% — needs refinancing Nov 2026
+- Two 401k loans at 9.5% and 9.0% — both must be paid before leaving Cap One in 2029
+
+EVENTS: ${events.map(e=>e.n+' ('+fmtDate(e.d)+', status: '+e.status+')').join('; ')}
+
+TODOS: ${todos.filter(t=>!t.done&&t.c==='urgent').map(t=>t.t).join('; ')}
+
+The user just said: "${msg}"
+
+Respond in 1-3 SHORT sentences like a smart financial/life advisor friend. If they're reporting an action (paid something, went to an event, booked something), acknowledge it and tell them what it means for their plan. If they're asking a question, answer it directly. If they want to add/update something, confirm what you'd update. Be warm, direct, and specific to Brandon's situation. Never be generic. Use numbers when relevant.
+
+Also output a JSON action block at the end if you need to update data, like:
+{"action": "update_debt", "key": "irs", "value": 0}
+or {"action": "add_todo", "text": "Book flights to Houston for AfroTech", "category": "week"}
+or {"action": "update_saving", "key": "ring", "value": 500}
+or {"action": "mark_todo_done", "text": "irs"}
+or {"action": "none"}
+
+Only output the JSON if there's a clear action. Put it after your text response, on its own line.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:300,
+        messages:[{role:'user',content:context}]
+      })
+    });
+    const data=await res.json();
+    const fullText=data.content?.[0]?.text||'Got it!';
+
+    // Parse out JSON action if present
+    const jsonMatch=fullText.match(/\{[^}]+\}/);
+    let replyText=fullText.replace(/\{[^}]+\}/,'').trim();
+    if(!replyText)replyText='Got it, updated!';
+
+    if(jsonMatch){
+      try{
+        const action=JSON.parse(jsonMatch[0]);
+        if(action.action==='update_debt'&&action.key&&action.value!==undefined){
+          st.debts[action.key]=Math.max(0,parseFloat(action.value)||0);save();
+        }else if(action.action==='update_saving'&&action.key&&action.value!==undefined){
+          st.sav[action.key]=Math.max(0,parseFloat(action.value)||0);save();
+        }else if(action.action==='add_todo'&&action.text){
+          todos.push({id:'ai'+Date.now(),t:action.text,s:'',b:'added',bc:'bb',c:action.category||'week',done:false});save();
+        }else if(action.action==='mark_todo_done'&&action.text){
+          const t=todos.find(x=>x.t.toLowerCase().includes(action.text.toLowerCase()));
+          if(t){t.done=true;save();}
+        }
+      }catch(e){}
+    }
+
+    replyEl.innerHTML=`<div class="chat-reply">${replyText}</div>`;
+    render();
+  }catch(err){
+    replyEl.innerHTML=`<div class="chat-reply error">Couldn't connect right now. Try again in a moment.</div>`;
+  }
+
+  btn.disabled=false;btn.textContent='↑';
+}
+
+function showChatReply(msg,panel){
+  const el=document.getElementById('chat-reply-'+(panel||'home'));
+  if(el)el.innerHTML=`<div class="chat-reply">${msg}</div>`;
+}
+
+function render(){
+  const now=new Date(),h=now.getHours();
+  document.getElementById('greeting').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Brandon';
+  document.getElementById('today-date').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  document.getElementById('snum').textContent=st.streak;
+  const fi=FOCUS[now.getDay()%FOCUS.length];
+  document.getElementById('ftitle').textContent=fi.t;
+  document.getElementById('fsub').textContent=fi.s;
+  const td=Object.values(st.debts).reduce((a,b)=>a+b,0),paid=GTOTAL-td,dp=pct(paid,GTOTAL);
+  document.getElementById('hdebt').textContent=fmt(td);
+  document.getElementById('hpaid').textContent=fmt(paid)+' paid off so far';
+  document.getElementById('hpct').textContent=dp+'%';
+  document.getElementById('hbar').style.width=dp+'%';
+
+  // SAVINGS
+  document.getElementById('slist').innerHTML=SAV.map(g=>{const v=st.sav[g.k]||0,p=pct(v,g.t);return`<div style="padding:12px 0;border-bottom:.5px solid var(--b)"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:14px;font-weight:500">${g.l}</span><span style="font-size:12px;color:var(--mu)">${fmt(v)} / ${fmt(g.t)}</span></div><div class="prog"><div class="pf" style="width:${p}%;background:${g.c}"></div></div><div style="font-size:11px;color:var(--mu);margin-top:4px">${p}% funded</div></div>`;}).join('');
+
+  // NEXT EVENT
+  const up=events.filter(e=>new Date(e.d)>now&&e.status!=='skip').sort((a,b)=>new Date(a.d)-new Date(b.d))[0];
+  document.getElementById('nextevent').innerHTML=up?`<div class="ec" style="border-color:${up.c}40"><div class="eh"><div class="ei" style="background:${up.c}18">${up.e}</div><div style="flex:1"><div style="font-size:15px;font-weight:600">${up.n}</div><div style="font-size:12px;color:var(--mu);margin-top:2px">${fmtDate(up.d)}</div></div><div style="text-align:right"><div style="font-size:26px;font-weight:700;color:${up.c}">${daysUntil(up.d)}</div><div style="font-size:10px;color:var(--mu)">days away</div></div></div></div>`:'';
+
+  // CONFLICTS SECTION
+  const conflicts=events.filter(e=>e.cf&&e.status==='undecided'&&new Date(e.d)>now);
+  const csEl=document.getElementById('conflicts-section');
+  if(conflicts.length>0){
+    csEl.innerHTML=`<span class="sl" style="color:var(--am)">⚠️ ${conflicts.length} conflict${conflicts.length>1?'s':''} to resolve</span>`+
+    conflicts.map(e=>{
+      const cfEv=events.find(x=>x.id===e.cf);
+      if(!cfEv)return'';
+      return`<div class="conflict-card">
+        <div class="conflict-header">
+          <span style="font-size:16px">⚠️</span>
+          <div class="conflict-title">Conflict on ${fmtDate(e.d)} — what are you doing?</div>
+        </div>
+        <div class="conflict-body">
+          <div class="conflict-events">
+            <div class="ce">
+              <div class="ce-icon">${e.e}</div>
+              <div class="ce-name">${e.n}</div>
+              <div class="ce-time">${new Date(e.d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</div>
+              <div class="ce-detail">${e.tx.split('·')[0]}</div>
+            </div>
+            <div class="ce">
+              <div class="ce-icon">${cfEv.e}</div>
+              <div class="ce-name">${cfEv.n}</div>
+              <div class="ce-time">${new Date(cfEv.d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</div>
+              <div class="ce-detail">${cfEv.tx.split('·')[0]}</div>
+            </div>
+          </div>
+          <div class="conflict-actions">
+            <button class="ca ca-keep" onclick="resolveConflict('${e.id}','going')">Going to ${e.n.split(' ')[0]}${e.n.split(' ')[1]?' '+e.n.split(' ')[1]:''}</button>
+            <button class="ca ca-keep" onclick="resolveConflict('${cfEv.id}','going');resolveConflict('${e.id}','skip')">Going to ${cfEv.n.split(' ')[0]}</button>
+            <button class="ca ca-split" onclick="resolveConflict('${e.id}','split')">Splitting the day</button>
+            <button class="ca ca-decide" onclick="">Decide later</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }else{
+    csEl.innerHTML='';
+  }
+
+  // ALL EVENTS
+  const sortedEvts=[...events].sort((a,b)=>new Date(a.d)-new Date(b.d));
+  document.getElementById('elist').innerHTML=sortedEvts.map(e=>{
+    const d=daysUntil(e.d),past=new Date(e.d)<now;
+    const statusBadge=e.status==='skip'?'<span class="badge br" style="margin-left:6px">skipping</span>':e.status==='split'?'<span class="badge bp" style="margin-left:6px">splitting day</span>':e.status==='going'&&!past?'<span class="badge bg" style="margin-left:6px">going</span>':'';
+    return`<div class="ec" style="${past?'opacity:.5;':''}${e.status==='skip'?'opacity:.35;':''}border-color:${e.c}30">
+      <div class="eh">
+        <div class="ei" style="background:${e.c}18">${e.e}</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:600;display:flex;align-items:center;flex-wrap:wrap">${e.n}${statusBadge}</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:2px">${fmtDate(e.d)}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:24px;font-weight:700;color:${past||e.status==='skip'?'var(--mu)':e.c}">${past?'✓':e.status==='skip'?'—':d===0?'🔥':d}</div>
+          <div style="font-size:10px;color:var(--mu)">${past?'done':e.status==='skip'?'skipped':d===0?'today!':'days away'}</div>
+        </div>
+      </div>
+      <div class="eb">${e.tx}</div>
+    </div>`;
+  }).join('');
+
+  // DEBTS
+  const totalD=Object.values(st.debts).reduce((a,b)=>a+b,0),paidD=GTOTAL-totalD;
+  document.getElementById('dsub').textContent=fmt(totalD)+' remaining · '+fmt(paidD)+' paid off';
+  document.getElementById('dlist').innerHTML=DEBTS.map(d=>{const v=st.debts[d.k],p=pct(d.o-v,d.o);return`<div class="card" style="margin-bottom:10px"><div class="dr" style="padding:0 0 8px"><div class="dd" style="background:${d.c}"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">${d.l}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">${d.n}</div></div><div style="font-size:14px;font-weight:600;color:${d.c}">${fmt(v)}</div></div><div class="prog"><div class="pf" style="width:${p}%;background:${d.c}"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:4px"><span>${fmt(d.o-v)} paid</span><span>${p}%</span></div></div>`;}).join('');
+  document.getElementById('dsel').innerHTML=DEBTS.map(d=>`<option value="${d.k}">${d.l}</option>`).join('');
+
+  // CHILI'S
+  const ct=st.ch.total,cr=Math.max(0,CG-ct),cp=pct(ct,CG);
+  document.getElementById('cheader').textContent=`${ct} / ${CG} shifts`;
+  document.getElementById('cincome').textContent=fmt(AE_INCOME+Math.round((ct-CD)*NPS));
+  document.getElementById('csub').textContent=`${cr} shifts to goal`;
+  document.getElementById('cwl').textContent=`${ct} worked`;
+  document.getElementById('cpct').textContent=`${cp}%`;
+  document.getElementById('cbar').style.width=cp+'%';
+  document.getElementById('cmonths').innerHTML=MOS.map(m=>{const w=st.ch.mos[m]||0;return`<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:14px;font-weight:600">${m}</span><span style="font-size:13px;color:var(--gn)">${w}/4 · ${fmt(w*NPS)}</span></div><div class="sdots">${Array.from({length:Math.max(4,w)},(_,i)=>`<div class="sdot ${i<w?'w':''}" onclick="toggleDot('${m}',${i})">${i<w?'✓':''}</div>`).join('')}</div></div>`;}).join('');
+
+  // THERAPY
+  const ls=new Date(th.last),ds=Math.round((now-ls)/86400000),ov=Math.max(0,ds-14),tp=Math.min(100,Math.round(ds/14*100));
+  document.getElementById('tdays').textContent=ds;document.getElementById('tdays').style.color=ov>0?'var(--rd)':'var(--gn)';
+  document.getElementById('tover').textContent=ov;document.getElementById('tover').style.color=ov>0?'var(--rd)':'var(--gn)';
+  document.getElementById('tpbar').style.width=tp+'%';document.getElementById('tpbar').style.background=ov>0?'var(--rd)':'var(--gn)';
+  document.getElementById('tlbl').textContent=ov>0?`Overdue by ${ov} days — book your next session today`:`On track · next by ${new Date(ls.getTime()+14*86400000).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+
+  // TODOS
+  const done=todos.filter(x=>x.done).length,tot=todos.length;
+  document.getElementById('tprog').style.width=Math.round(done/tot*100)+'%';
+  document.getElementById('tplbl').textContent=`${done} of ${tot} completed`;
+  const rt=(id,cat)=>{const items=todos.filter(x=>x.c===cat);document.getElementById(id).innerHTML=items.map(x=>`<div class="ti"><div class="ck ${x.done?'done':''}" onclick="toggle('${x.id}')"></div><div style="flex:1"><div class="tt ${x.done?'done':''}">${x.t}</div>${x.s?`<div class="tsub">${x.s}</div>`:''}<span class="badge ${x.bc}">${x.b}</span></div></div>`).join('')||'<div style="font-size:13px;color:var(--hi);padding:8px 0">Nothing here</div>';};
+  rt('turgent','urgent');rt('tweek','week');rt('tupcoming','upcoming');
+}
+load();
+</script>
+</body>
+</html>
